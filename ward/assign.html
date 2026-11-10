@@ -107,6 +107,8 @@
 
   /* --- Work tab (bed table) --- */
   .shift-label{font-size:.72rem;font-weight:700;color:#ffffff;padding:5px 10px;margin:0 4px;}
+  #work .day-heading{position:static;}                       /* หัววันไม่ลอย — แถบเวรด้านล่างบอกวันที่แทน */
+  .shift-block .shift-label{position:sticky;top:var(--tabs-h, 39px);z-index:3;font-size:.8rem;padding:7px 10px;box-shadow:0 2px 4px rgba(0,0,0,.12);}
   .copy-prev-btn{background:rgba(255,255,255,.94);color:#0e121a;border:0;border-radius:6px;padding:3px 9px;font-size:.68rem;font-weight:700;font-family:inherit;cursor:pointer;}
   .copy-prev-btn:active{background:#dde7f7;}
   .shift-label.shift-ดึก{background:var(--shift-night);}
@@ -201,6 +203,7 @@
     font-size:10px;font-weight:700;line-height:1.5;text-align:right;text-shadow:none;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;}
   #sync-status.bad{pointer-events:auto;cursor:pointer;}
+  body.page-scrolled #sync-status{top:auto;bottom:calc(14px + env(safe-area-inset-bottom, 0px));}
   body{padding-bottom:0;}
 </style>
 </head>
@@ -236,6 +239,10 @@
     <div class="roster-card">
       <h4>NA (เฉพาะหน้ามอบหมายงาน)</h4>
       <textarea id="roster-na">วนิดา, ยุพาพร, ดวงกมล, แวววิไล</textarea>
+    </div>
+    <div class="roster-card">
+      <h4>เสมียน</h4>
+      <textarea id="roster-cl" placeholder="พิมพ์ชื่อเสมียน คั่นด้วยจุลภาค ( , )"></textarea>
     </div>
     <div class="roster-card">
       <h4>คนงาน (เฉพาะหน้ามอบหมายงาน)</h4>
@@ -335,6 +342,7 @@ const WORK_ONLY_KEYS = ["clerk","na","worker"];
 const WORK_ONLY_LABELS = { clerk:"เสมียน", na:"NA", worker:"คนงาน" };
 const WORK_ONLY_RESTRICT = { clerk: ["เช้า"] }; // only shows on this shift; keys absent here show every shift
 const MONTH_NAMES = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const MONTH_SHORT = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 const BED_NUMBERS = [1,2,3,4,5,6,7,8];
 
 const DEFAULT_DUTY_SEED = {
@@ -353,9 +361,13 @@ const BREAK_SHIFT_MAP = { "เช้า": {"11.00":"11.00","12.00":"12.00"}, "�
 let BREAK_CONFIG = {};
 SHIFTS.forEach(sh=>{ BREAK_CONFIG[sh] = {}; Object.keys(DEFAULT_BREAK).forEach(r=> BREAK_CONFIG[sh][r] = (BREAK_SHIFT_MAP[sh]||{})[DEFAULT_BREAK[r]] || DEFAULT_BREAK[r]); });
 const CFG_LOCAL_KEY = "rcu_assign_cfg_v1";
-function cfgSnapshot(){ return { brk: JSON.parse(JSON.stringify(BREAK_CONFIG)), duty: JSON.parse(JSON.stringify(DUTY_CONFIG)) }; }
+function cfgSnapshot(){
+  const cl = document.getElementById("roster-cl");
+  return { brk: JSON.parse(JSON.stringify(BREAK_CONFIG)), duty: JSON.parse(JSON.stringify(DUTY_CONFIG)), rosterCL: cl ? cl.value : "" };
+}
 function applyCfg(c){
   if(!c || typeof c !== "object") return;
+  if(typeof c.rosterCL === "string"){ const cl = document.getElementById("roster-cl"); if(cl) cl.value = c.rosterCL; }
   SHIFTS.forEach(sh=>{
     if(c.brk && c.brk[sh]) Object.keys(c.brk[sh]).forEach(r=>{ if(BREAK_CONFIG[sh]) BREAK_CONFIG[sh][r] = String(c.brk[sh][r] ?? ""); });
     if(c.duty && c.duty[sh]) Object.keys(c.duty[sh]).forEach(r=>{ if(DUTY_CONFIG[sh]) DUTY_CONFIG[sh][r] = String(c.duty[sh][r] ?? ""); });
@@ -382,6 +394,7 @@ let RATE_MORNING = 37.8;
 let RATE_OTHER = 25.2;
 let ROSTER_NA = [];
 let ROSTER_WK = [];
+let ROSTER_CL = [];   // เสมียน (เฉพาะหน้ามอบหมายงาน)
 let assign = {}; // ONE shared object for names + beds, used by both tabs
 let currentWorkDay = 1;
 let DUTY_CONFIG = {};
@@ -670,7 +683,7 @@ function buildShiftTable(day, shift){
     });
   }
 
-  const workRosterList = { clerk: ROSTER_RN, na: ROSTER_NA, worker: ROSTER_WK };
+  const workRosterList = { clerk: ROSTER_CL, na: ROSTER_NA, worker: ROSTER_WK };
   WORK_ONLY_KEYS.forEach(key=>{
     const restrict = WORK_ONLY_RESTRICT[key];
     if(restrict && !restrict.includes(shift)) return; // skip on shifts this role doesn't apply to
@@ -695,8 +708,10 @@ function renderWorkDay(){
   currentWorkDay = d;
   const monthName = getMonthLabel();
   let html = `<div id="workday-${d}"><div class="day-heading">วันที่ ${d} เดือน ${monthName}</div>`;
+  const shortDate = `${d} ${MONTH_SHORT[parseInt(document.getElementById("month-select").value)] || ""} ${document.getElementById("year-input").value}`;
   SHIFTS.forEach(shift=>{
-    html += `<div class="shift-label shift-${shift}">เวร${shift}</div>${buildShiftTable(d, shift)}`;
+    // แถบเวรบอกวันที่ด้วย และค้างใต้แถบเมนูตอนเลื่อน จนกว่าจะเลื่อนพ้นเวรนั้น
+    html += `<div class="shift-block"><div class="shift-label shift-${shift}">เวร${shift} · วันที่ ${shortDate}</div>${buildShiftTable(d, shift)}</div>`;
   });
   html += `</div>`;
   document.getElementById("work-days").innerHTML = html;
@@ -1184,6 +1199,7 @@ function generateAll(){
   ROSTER_RN = parseRoster(document.getElementById("roster-rn").value);
   ROSTER_NA = parseRoster(document.getElementById("roster-na").value);
   ROSTER_WK = parseRoster(document.getElementById("roster-wk").value);
+  ROSTER_CL = parseRoster(document.getElementById("roster-cl").value);
   NUM_DAYS = parseInt(document.getElementById("num-days").value) || 31;
   RATE_MORNING = parseFloat(document.getElementById("rate-morning").value) || 37.8;
   RATE_OTHER = parseFloat(document.getElementById("rate-other").value) || 25.2;
@@ -1197,7 +1213,8 @@ function generateAll(){
 }
 
 document.getElementById("work-day-input").addEventListener("input", renderWorkDay);
-document.getElementById("duty-settings").addEventListener("input", ()=> readDutySettings());   // ค่าในตั้งค่าเข้าระบบทันที แล้วบันทึกขึ้นคลาวด์พร้อมข้อมูลเดือน
+document.getElementById("duty-settings").addEventListener("input", ()=> readDutySettings());
+document.getElementById("roster-cl").addEventListener("input", ()=> saveCfgLocal());   // ค่าในตั้งค่าเข้าระบบทันที แล้วบันทึกขึ้นคลาวด์พร้อมข้อมูลเดือน
 document.getElementById("duty-settings").addEventListener("change", ()=>{ readDutySettings(); renderWorkDay(); });
 document.getElementById("btn-generate").addEventListener("click", ()=>{
   generateAll();
@@ -1487,6 +1504,7 @@ function applyLoadedMonth(d){
   ROSTER_RN = parseRoster(document.getElementById("roster-rn").value);
   ROSTER_NA = parseRoster(document.getElementById("roster-na").value);
   ROSTER_WK = parseRoster(document.getElementById("roster-wk").value);
+  ROSTER_CL = parseRoster(document.getElementById("roster-cl").value);
   NUM_DAYS = parseInt(document.getElementById("num-days").value) || 31;
   document.getElementById("work-day-input").max = NUM_DAYS;
   ensureAssignDays();
@@ -1682,6 +1700,16 @@ function flushOnLeave(){
   clearTimeout(cloudTimer); cloudDirty = false; cloudSave();
 }
 window.addEventListener("pagehide", flushOnLeave);
+// ความสูงแถบเมนู (ให้แถบเวรค้างพอดีใต้เมนู) + ป้ายซิงค์: อยู่บนหัวหน้าเว็บตอนอยู่บนสุด เลื่อนลงแล้วย้ายไปมุมขวาล่าง (ไม่บังแท็บ/ข้อมูล)
+function layoutStickies(){
+  const nav = document.querySelector("nav.tabs");
+  if(!nav) return;
+  document.documentElement.style.setProperty("--tabs-h", nav.offsetHeight + "px");
+  document.body.classList.toggle("page-scrolled", window.scrollY > 40);
+}
+window.addEventListener("scroll", layoutStickies, { passive: true });
+window.addEventListener("resize", layoutStickies);
+layoutStickies();
 document.addEventListener("input", scheduleCloudSave);
 document.addEventListener("change", scheduleCloudSave);
 // ปุ่ม "เปลี่ยนเวร / Commit" แก้ข้อมูลด้วยการกดปุ่ม ไม่ใช่การพิมพ์หรือเลือก จึงต้องนับด้วย
