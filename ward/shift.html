@@ -89,7 +89,7 @@
   .staff-select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:.85rem;margin-bottom:10px;}
 
   .export-btn{display:flex;align-items:center;gap:10px;width:100%;background:#ffffff;border:1.5px solid var(--navy);color:var(--navy-deep);border-radius:10px;padding:13px 14px;font-size:.85rem;font-weight:700;margin-bottom:10px;cursor:pointer;text-align:left;}
-  .export-btn .icon{font-size:1.3rem;}
+  .export-btn .icon{font-size:1.3rem;} .export-btn .icon:empty{display:none;}
   .export-btn small{display:block;font-weight:400;color:#3c3c3c;font-size:.72rem;margin-top:2px;}
   .export-btn:active{background:var(--sky);}
   .export-all{background:var(--navy);color:#ffffff;border-color:var(--navy);}
@@ -309,10 +309,10 @@
 </div>
 
 <nav class="tabs">
-  <button data-tab="daily" class="active">📋 บันทึกประจำวัน</button>
-  <button data-tab="proc">🔧 หัตถการ</button>
-  <button data-tab="p4pd">📊 p4p รายวัน</button>
-  <button data-tab="export">📤 Export</button>
+  <button data-tab="daily" class="active">บันทึกประจำวัน</button>
+  <button data-tab="proc">หัตถการ</button>
+  <button data-tab="p4pd">p4p รายวัน</button>
+  <button data-tab="export">Export</button>
 </nav>
 
 <div class="local-shift-picker" id="local-shift-picker">
@@ -326,7 +326,7 @@
 
 <!-- DAILY (unified 3-shift page, matches the real report layout) -->
 <section class="panel active" id="daily">
-  <button class="view-btn" id="btn-view-daily">📄 รายงานบันทึกประจำวัน</button>
+  <button class="view-btn" id="btn-view-daily">รายงานบันทึกประจำวัน</button>
   <div id="daily-table-wrap"></div>
 </section>
 
@@ -364,31 +364,31 @@
   </div>
 
   <button class="export-btn" id="btn-export-hattakan">
-    <span class="icon">🔧</span>
+    <span class="icon"></span>
     <span>หัตถการ<small>1 ชีทต่อเดือน + ชีทสรุปรวม (โหมดรายวัน = เฉพาะวันนั้น)</small></span>
   </button>
   <button class="export-btn" id="btn-export-p4pdaily">
-    <span class="icon">🩺</span>
+    <span class="icon"></span>
     <span>p4p รายวัน<small>ภาระงาน + Diagnosis แยก 3 เวร</small></span>
   </button>
   <button class="export-btn" id="btn-export-pdf" style="border-color:var(--ok);color:var(--ok);">
-    <span class="icon">📄</span>
+    <span class="icon"></span>
     <span>แบบบันทึกเหตุการณ์_RCU (PDF)<small>1 แผ่น = 1 วันที่ แสดงครบ 3 เวร</small></span>
   </button>
 
   <div class="month-range-box">
-    <div class="mr-title">⚠️ รายงานความเสี่ยง RM (ทั้งปีงบ)</div>
+    <div class="mr-title">รายงานความเสี่ยง RM (ทั้งปีงบ)</div>
     <div class="mr-row">
       <label>ปีงบ</label><select id="rm-year"></select>
     </div>
     <button class="export-btn" id="btn-export-rm" style="border-color:var(--danger);color:var(--danger);margin-top:8px;">
-      <span class="icon">⚠️</span>
+      <span class="icon"></span>
       <span>Export RM</span>
     </button>
   </div>
 
   <div class="month-range-box">
-    <div class="mr-title">🦠 รายงานเชื้อดื้อยา IC</div>
+    <div class="mr-title">รายงานเชื้อดื้อยา IC</div>
     <div class="exp-mode-row">
       <button type="button" class="ic-mode-btn active" data-icmode="month">รายเดือน</button>
       <button type="button" class="ic-mode-btn" data-icmode="year">รายปีงบ</button>
@@ -400,7 +400,7 @@
       <label>ปีงบ</label><select id="ic-year"></select>
     </div>
     <button class="export-btn" id="btn-export-ic" style="border-color:#0f7d84;color:#0f7d84;margin-top:8px;">
-      <span class="icon">🦠</span>
+      <span class="icon"></span>
       <span>Export IC</span>
     </button>
   </div>
@@ -419,12 +419,12 @@
   <div class="prev-box">
     <div class="prev-head">
       <span id="prev-title">ตัวอย่างก่อนพิมพ์</span>
-      <button type="button" id="prev-zoom" class="prev-zoom">🔍 ขยาย</button>
+      <button type="button" id="prev-zoom" class="prev-zoom">ขยาย</button>
       <button type="button" id="prev-close">✕</button>
     </div>
     <div class="prev-body" id="prev-body"></div>
     <div class="prev-foot">
-      <button type="button" id="prev-download">📥 ดาวน์โหลด PDF</button>
+      <button type="button" id="prev-download">ดาวน์โหลด PDF</button>
     </div>
   </div>
 </div>
@@ -1064,7 +1064,7 @@ function renderIcFollow(sh, locked){
         <span class="ic-follow-main">
           <b>เตียง ${x.bed||"-"} · ${x.name||"(ไม่ทราบชื่อ)"}</b>${on?`<span class="ic-saved">✓ บันทึกแล้ว</span>`:""}
           <span class="ic-sub">${x.organism||"-"}${x.hn?` · HN ${x.hn}`:""} · ลงเมื่อ ${thaiShort(x.foundDate||x.createdDate)} (${age} วัน)</span>
-          ${age >= IC_WARN_DAYS ? `<span class="ic-warn">⚠ ติดตามมา ${age} วันแล้ว — ยังพบเชื้ออยู่ไหม?</span>` : ""}
+          ${age >= IC_WARN_DAYS ? `<span class="ic-warn">ติดตามมา ${age} วันแล้ว — ยังพบเชื้ออยู่ไหม?</span>` : ""}
         </span>
         ${locked?"":`<button type="button" class="ic-close-btn" data-id="${x.id}">ปิดเคส</button>`}
       </label>`;
@@ -1278,7 +1278,7 @@ function renderIncidents(sh, locked){
         <option value="">-- เลือกระดับ --</option>
         ${scale.map(([v,t])=>`<option value="${v}" ${v===it.sev?"selected":""}>${t}</option>`).join("")}
       </select>
-      ${high ? `<div class="inc-warn">⚠ ระดับนี้ต้องทำ 12 กิจกรรม ส่งฝ่ายการพยาบาล</div>` : ""}
+      ${high ? `<div class="inc-warn">ระดับนี้ต้องทำ 12 กิจกรรม ส่งฝ่ายการพยาบาล</div>` : ""}
       <div class="event-row2">
         <div><label>เตียง</label><input ${dis} type="text" class="inc-f" data-sh="${sh}" data-i="${idx}" data-k="bed" value="${it.bed||""}"></div>
         <div><label>HN</label><input ${dis} type="text" class="inc-f" data-sh="${sh}" data-i="${idx}" data-k="hn" value="${it.hn||""}"></div>
@@ -1619,16 +1619,16 @@ function setSync(msg, cls){
   let label, color;
   if(cls === "ok"){ label = "☁️ ซิงค์แล้ว"; color = "#00e676"; }
   else if(cls === "busy"){
-    if(/บันทึก/.test(msg)){ label = "⏳ กำลังบันทึก..."; color = "#ffd600"; }
-    else { label = "⏳ กำลังโหลด..."; color = "#00d4ff"; }
+    if(/บันทึก/.test(msg)){ label = "กำลังบันทึก..."; color = "#ffd600"; }
+    else { label = "กำลังโหลด..."; color = "#00d4ff"; }
   }
   else if(cls === "bad"){
     color = "#ff6b6b";
-    if(/เสียหาย/.test(msg)) label = "⚠️ ข้อมูลเสีย แตะเพื่อแก้";
-    else if(/โหลด/.test(msg) && /ไม่สำเร็จ|ไม่ได้/.test(msg) && !/ยังไม่ขึ้นส่วนกลาง/.test(msg)) label = "⚠️ โหลดไม่ได้ แตะดู";
-    else label = "⚠️ ซิงค์ไม่ได้ แตะดู";
+    if(/เสียหาย/.test(msg)) label = "ข้อมูลเสีย แตะเพื่อแก้";
+    else if(/โหลด/.test(msg) && /ไม่สำเร็จ|ไม่ได้/.test(msg) && !/ยังไม่ขึ้นส่วนกลาง/.test(msg)) label = "โหลดไม่ได้ แตะดู";
+    else label = "ซิงค์ไม่ได้ แตะดู";
   }
-  else { label = "⏳ กำลังโหลด..."; color = "#00d4ff"; }
+  else { label = "กำลังโหลด..."; color = "#00d4ff"; }
   el.textContent = label;
   el.title = msg;
   el.className = cls || "";
@@ -1794,7 +1794,7 @@ async function cloudLoad(silent){
     setSync(`โหลดแล้ว ${n} วัน — ${new Date().toLocaleTimeString("th-TH")}`, "ok");
     if(Object.keys(pendingAll()).length || icPendingT()) flushPending(true);
   }catch(err){
-    setSync("⚠ โหลดจากส่วนกลางไม่สำเร็จ: " + (err.message || err) + " — ใช้ข้อมูลในเครื่องไปก่อน", "bad");
+    setSync("โหลดจากส่วนกลางไม่สำเร็จ: " + (err.message || err) + " — ใช้ข้อมูลในเครื่องไปก่อน", "bad");
     if(!silent) showPopup("โหลดข้อมูลจากส่วนกลางไม่สำเร็จ\n" + (err.message || err));
   }
 }
@@ -1901,7 +1901,7 @@ async function flushPending(silent){
     await pushRegistry();
     setSync(msg || "✓ บันทึกเรียบร้อย — ทุกเครื่องเห็นแล้ว", "ok");
   }catch(err){
-    setSync("⚠ ยังไม่ขึ้นส่วนกลาง: " + (err.message || err) + " — ข้อมูลเก็บในเครื่องแล้ว จะส่งให้อีกครั้งอัตโนมัติ", "bad");
+    setSync("ยังไม่ขึ้นส่วนกลาง: " + (err.message || err) + " — ข้อมูลเก็บในเครื่องแล้ว จะส่งให้อีกครั้งอัตโนมัติ", "bad");
     if(!silent) showPopup("บันทึกขึ้นส่วนกลางไม่สำเร็จ\n" + (err.message || err));
   }finally{
     flushing = false;
@@ -2117,12 +2117,12 @@ document.getElementById("btn-view-daily").addEventListener("click", ()=>{
     `<div class="prev-fit"><div class="prev-sheet" data-w="780">${buildDailyReportHtml(currentDateKey)}</div></div>`;
   document.getElementById("prev-overlay").style.display = "flex";
   prevFit = true;
-  document.getElementById("prev-zoom").textContent = "🔍 ขยาย";
+  document.getElementById("prev-zoom").textContent = "ขยาย";
   fitPreviewSheet();
 });
 document.getElementById("prev-zoom").addEventListener("click", ()=>{
   prevFit = !prevFit;
-  document.getElementById("prev-zoom").textContent = prevFit ? "🔍 ขยาย" : "↔ พอดีจอ";
+  document.getElementById("prev-zoom").textContent = prevFit ? "ขยาย" : "↔ พอดีจอ";
   fitPreviewSheet();
 });
 document.getElementById("prev-close").addEventListener("click", ()=>{
@@ -2131,7 +2131,7 @@ document.getElementById("prev-close").addEventListener("click", ()=>{
 document.getElementById("prev-download").addEventListener("click", async ()=>{
   const btn = document.getElementById("prev-download");
   const orig = btn.textContent;
-  btn.textContent = "⏳ กำลังสร้าง PDF..."; btn.disabled = true;
+  btn.textContent = "กำลังสร้าง PDF..."; btn.disabled = true;
   try{
     const pdf = await buildPdfDoc(currentDateKey);
     pdf.save(`บันทึกเหตุการณ์รายวัน_${currentDateKey}.pdf`);
@@ -2617,7 +2617,7 @@ async function exportPdfRange(){
   saveStore();
   try{
     if(exportMode === "day"){
-      labelSpan.innerHTML = "⏳ กำลังสร้าง PDF...";
+      labelSpan.innerHTML = "กำลังสร้าง PDF...";
       const key = getSelectedDate();
       const pdf = await buildPdfDoc(key);
       pdf.save(`บันทึกเหตุการณ์รายวัน_${key}.pdf`);
@@ -2634,7 +2634,7 @@ async function exportPdfRange(){
 
     let merged = null;
     for(let i=0; i<keys.length; i++){
-      labelSpan.innerHTML = `⏳ กำลังสร้าง PDF... (${i+1}/${keys.length})`;
+      labelSpan.innerHTML = `กำลังสร้าง PDF... (${i+1}/${keys.length})`;
       const pdf = await buildPdfDoc(keys[i]);
       if(!merged){ merged = pdf; }
       else {
@@ -2920,7 +2920,7 @@ function exportRM(){
   const btn = document.getElementById("btn-export-rm");
   const lab = btn.querySelector("span:last-child");
   const orig = lab.innerHTML;
-  lab.innerHTML = "⏳ กำลังสร้างไฟล์...";
+  lab.innerHTML = "กำลังสร้างไฟล์...";
   btn.disabled = true;
   try{
     saveStore();
@@ -3082,7 +3082,7 @@ async function exportIC(){
   const btn = document.getElementById("btn-export-ic");
   const lab = btn.querySelector("span:last-child");
   const orig = lab.innerHTML;
-  lab.innerHTML = "⏳ กำลังสร้างไฟล์...";
+  lab.innerHTML = "กำลังสร้างไฟล์...";
   btn.disabled = true;
   try{
     await loadRegistry();                       // ให้ชื่อ/รับจาก/Dx ครบก่อนเขียนไฟล์

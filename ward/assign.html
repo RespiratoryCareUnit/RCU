@@ -29,7 +29,7 @@
   details.settings{background:#ffffff;border-bottom:1px solid var(--line);}
   details.settings summary{padding:10px 16px;font-size:.8rem;font-weight:600;color:var(--navy-deep);cursor:pointer;list-style:none;}
   details.settings summary::-webkit-details-marker{display:none;}
-  details.settings summary::before{content:"⚙️ "; }
+  details.settings summary::before{content:""; }
   details.settings[open] summary::after{content:" ▲"; float:right; color:#4c4c4c;}
   details.settings summary::after{content:" ▼"; float:right; color:#4c4c4c;}
   .settings-body{padding:0 16px 14px;max-height:70vh;overflow-y:auto;}
@@ -179,6 +179,36 @@
                     padding:9px;font-size:.85rem;font-weight:700;cursor:pointer;}
   .prev-foot button:disabled{opacity:.6;}
   .print-report{ display:none; }
+  /* ---- แลกเวรแบบไม่ต้อง Commit ---- */
+  .lockbar{display:flex;align-items:center;gap:10px;margin:4px 4px 10px;padding:10px 12px;border-radius:10px;font-size:.8rem;line-height:1.45;}
+  .lockbar.open{background:#fff6d6;border:1px solid #e8c766;color:#5a4300;}
+  .lockbar.on{background:#e7f4ec;border:1px solid #9fd0b2;color:#1d5a36;}
+  .lockbar .lb-text{flex:1;min-width:0;}
+  .lockbar .lb-btn{flex:0 0 auto;background:#1f7a4d;color:#ffffff;border:none;border-radius:8px;padding:9px 14px;font-weight:700;font-size:.82rem;font-family:inherit;cursor:pointer;}
+  .swap-ov{position:fixed;inset:0;z-index:300;background:rgba(10,20,40,.45);display:flex;align-items:center;justify-content:center;padding:16px;}
+  .swap-box{background:#ffffff;border-radius:14px;max-width:360px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden;}
+  .swap-h{background:var(--navy-deep,#13285e);color:#ffffff;font-weight:700;font-size:.9rem;padding:11px 14px;}
+  .swap-b{padding:14px;font-size:.88rem;line-height:1.6;color:#1a1a1a;}
+  .swap-b .sw-who{font-size:1rem;font-weight:700;margin-top:4px;}
+  .swap-b .sw-old{color:#8a8a8a;text-decoration:line-through;}
+  .swap-b .sw-new{color:var(--danger,#c0392b);}
+  .swap-f{display:flex;gap:8px;padding:0 14px 14px;}
+  .swap-f button{flex:1;padding:11px;border-radius:9px;font-size:.88rem;font-weight:700;font-family:inherit;cursor:pointer;}
+  .swap-f .sw-cancel{background:#ffffff;border:1px solid #c5cfe0;color:#333333;}
+  .swap-f .sw-ok{background:#1f7a4d;border:1px solid #1f7a4d;color:#ffffff;}
+  select.work-name-select{width:100%;min-width:92px;font-weight:700;color:var(--navy-deep);font-size:.76rem;padding:6px 4px;border:1px solid var(--line);border-radius:7px;background:#ffffff;font-family:inherit;}
+  select.work-name-select.changed-name{color:var(--danger) !important;border-color:var(--danger);}
+  .changed-tag.sm{display:block;font-size:.62rem;margin-top:3px;white-space:nowrap;}
+  .hist-del{background:none;border:1px solid #d5dbe6;color:#8a8a8a;border-radius:6px;width:28px;height:28px;font-size:.9rem;line-height:1;cursor:pointer;}
+  /* ---- ยอดรับเคส ---- */
+  .cases-title{font-weight:700;font-size:.95rem;color:var(--ink,#1a1a1a);margin:4px 4px 8px;}
+  table.cases-table{width:100%;border-collapse:collapse;background:#ffffff;font-size:.86rem;}
+  table.cases-table th{background:#dfe6f3;color:#1d2b4f;font-weight:700;padding:7px 6px;border:1px solid #c5cfe0;font-size:.78rem;}
+  table.cases-table td{padding:7px 6px;border:1px solid #d5dbe6;text-align:center;}
+  table.cases-table td.nm{text-align:left;font-weight:600;}
+  table.cases-table td.zero{color:#9aa3b2;}
+  .cases-sub{font-size:.72rem;color:#555555;margin:6px 4px 10px;line-height:1.5;}
+  .cases-note{padding:28px 12px;text-align:center;color:#555555;font-size:.9rem;background:#ffffff;border:1px dashed #c5cfe0;border-radius:8px;margin:4px;}
   .report-title{ font-weight:700; font-size:1rem; margin:0 0 10px; }
   .report-shift-title{ font-weight:700; font-size:.84rem; margin:12px 0 4px; }
   table.report-table{ width:100%; border-collapse:collapse; font-size:.74rem; }
@@ -272,10 +302,11 @@
 </div>
 
 <nav class="tabs">
-  <button data-tab="assign" class="active">🧭 Assign</button>
-  <button data-tab="work">🛏️ มอบหมาย</button>
-  <button data-tab="summary">📊 สรุป</button>
-  <button data-tab="history">📜 ประวัติ</button>
+  <button data-tab="assign" class="active">Assign</button>
+  <button data-tab="work">มอบหมาย</button>
+  <button data-tab="cases">ยอดรับเคส</button>
+  <button data-tab="summary">สรุป</button>
+  <button data-tab="history">ประวัติ</button>
 </nav>
 
 <div class="jumpbar" id="jumpbar">
@@ -287,15 +318,16 @@
 <main>
 
 <section class="panel active" id="assign">
-  <button class="print-btn" id="btn-print-assign">📥 ดาวน์โหลด PDF</button>
-  <div id="restore-oct" style="display:none;margin:8px 4px 10px;"><button type="button" class="print-btn" id="btn-restore-oct" style="margin:0;width:100%;padding:8px;font-size:.8rem;background:#fff6cc;border-color:#c99400;color:#6b4e00;">🛟 กู้รายชื่อ ต.ค. 2569 (จากตารางเวร + ประวัติแลกเวร)</button></div>
+  <div id="swap-lock-bar"></div>
+  <button class="print-btn" id="btn-print-assign">ดาวน์โหลด PDF</button>
+  <div id="restore-oct" style="display:none;margin:8px 4px 10px;"><button type="button" class="print-btn" id="btn-restore-oct" style="margin:0;width:100%;padding:8px;font-size:.8rem;background:#fff6cc;border-color:#c99400;color:#6b4e00;">กู้รายชื่อ ต.ค. 2569 (จากตารางเวร + ประวัติแลกเวร)</button></div>
   <div id="assign-days"></div>
   <div id="assign-print-report" class="print-report"></div>
 </section>
 
 <section class="panel" id="work">
   <div class="work-daypicker" style="display:flex;align-items:center;gap:8px;margin:0 4px 10px;">
-    <button class="print-btn" id="btn-print-work" style="display:inline-block;width:auto;flex:0 0 auto;margin:0;padding:6px 12px;">📥 ดาวน์โหลด PDF</button>
+    <button class="print-btn" id="btn-print-work" style="display:inline-block;width:auto;flex:0 0 auto;margin:0;padding:6px 12px;">ดาวน์โหลด PDF</button>
     <label style="font-size:.74rem;color:#666;margin-left:auto;">วันที่</label>
     <input type="date" id="work-date-pick" style="flex:0 1 170px;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:.9rem;font-family:inherit;background:#fff;">
     <input type="number" id="work-day-input" min="1" value="1" style="display:none;">
@@ -307,15 +339,20 @@
   <div class="prev-box">
     <div class="prev-head">
       <span id="prev-title">ตัวอย่างก่อนพิมพ์</span>
-      <button type="button" id="prev-zoom" class="prev-zoom">🔍 ขยาย</button>
+      <button type="button" id="prev-zoom" class="prev-zoom">ขยาย</button>
       <button type="button" id="prev-close">✕</button>
     </div>
     <div class="prev-body" id="prev-body"></div>
     <div class="prev-foot">
-      <button type="button" id="prev-download">📥 ดาวน์โหลด PDF</button>
+      <button type="button" id="prev-download">ดาวน์โหลด PDF</button>
     </div>
   </div>
 </div>
+</section>
+
+<section class="panel" id="cases">
+  <div id="cases-content"></div>
+  <div id="cases-print-report" class="print-report"></div>
 </section>
 
 <section class="panel" id="summary">
@@ -468,11 +505,128 @@ function restoreOct2569(){
   updateRestoreBanner();
   alert("เติมกลับ " + filled + " ช่องแล้ว\nตรวจดูสักรอบ ช่องไหนไม่ตรง แก้ได้ตามปกติ");
 }
-function isRoleChanged(rec, role, currentName){
-  if(rec.swappedRoles && rec.swappedRoles[role]) return true;
-  if(rec.pendingSwap && rec.baseline && rec.baseline[role] !== currentName) return true;
-  return false;
+/* ===== แลกเวร (ไม่ต้องกด Commit) =====
+   ก่อน "ยืนยันตาราง" แก้ชื่อได้อิสระ · หลังยืนยัน (หรือถึงวันที่ 1 ของเดือน) เปลี่ยนชื่อในช่องที่มีชื่อ = แลกเวร
+   ชื่อตามตาราง (rec.plan) จำไว้ตอนเปลี่ยนครั้งแรก · การแลกเก็บที่ rec.swap[ตำแหน่ง] = {from,to,at}
+   เปลี่ยนกลับเป็นชื่อเดิม → รายการหาย · ประวัติแบบเดิม (changeLog) ยังอยู่ครบ */
+const SWAP_ROLES = ["Incharge","Member1","Member2","Member3","housekeeper"];
+let swapLockAt = 0;            // เวลาที่กดยืนยันตารางของเดือนนี้ (0 = ยังไม่กด)
+let swapAsking = false;        // กำลังถามยืนยันอยู่ (ห้ามรีเฟรชทับ)
+function roleLabel(role){ return ROLE_LABELS[role] || FIXED_LABELS[role] || role; }
+function ymdOf(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function monthStartYMD(){ return `${currentYBE()-543}-${String(currentMIdx()+1).padStart(2,"0")}-01`; }
+function swapMode(){ return swapLockAt ? "manual" : (ymdOf(new Date()) >= monthStartYMD() ? "auto" : "open"); }
+function swapLocked(){ return swapMode() !== "open"; }
+function slotName(rec, role){
+  if(role === "housekeeper") return (rec.housekeeper && rec.housekeeper.name) || "";
+  const g = rec.groups.find(x=> x.role === role); return (g && g.name) || "";
 }
+function setSlotName(rec, role, name){
+  if(role === "housekeeper"){ rec.housekeeper = rec.housekeeper || {}; rec.housekeeper.name = name; return; }
+  const g = rec.groups.find(x=> x.role === role); if(g) g.name = name;
+}
+function isRoleChanged(rec, role){
+  return !!((rec.swappedRoles && rec.swappedRoles[role]) || (rec.swap && rec.swap[role]));
+}
+function stampText(t){
+  const d = new Date(t);
+  return `${d.getDate()} ${MONTH_SHORT[d.getMonth()]} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+}
+// ใส่ชื่อใหม่ลงช่อง (ตามกติกาแลกเวร) — ไม่ถาม ไม่วาดหน้าจอ
+function applySlotChange(day, shift, role, newName){
+  const rec = assign[day] && assign[day][shift]; if(!rec) return;
+  const prev = slotName(rec, role);
+  if(newName === prev) return;
+  if(swapLocked()){
+    rec.plan = rec.plan || {};
+    if(rec.plan[role] === undefined) rec.plan[role] = prev;          // ชื่อตามตาราง ก่อนเปลี่ยนครั้งแรก
+    const orig = rec.plan[role];
+    if(!orig){ rec.plan[role] = newName; }                             // ช่องว่างตามตาราง: ใส่ชื่อ = จัดตาราง ไม่ใช่แลก
+    else if(newName === orig){ if(rec.swap) delete rec.swap[role]; }   // เปลี่ยนกลับ = ยกเลิกการแลก
+    else { rec.swap = rec.swap || {}; rec.swap[role] = { from: orig, to: newName || "(ว่าง)", at: Date.now() }; }
+  }
+  setSlotName(rec, role, newName);
+}
+// หน้าต่างถามยืนยัน (ใช้ร่วมทั้งหน้า)
+function askConfirm(title, bodyHtml, okLabel){
+  return new Promise(res=>{
+    let ov = document.getElementById("swap-ov");
+    if(!ov){
+      ov = document.createElement("div"); ov.id = "swap-ov"; ov.className = "swap-ov";
+      ov.innerHTML = `<div class="swap-box"><div class="swap-h" id="swap-h"></div><div class="swap-b" id="swap-b"></div>
+        <div class="swap-f"><button type="button" class="sw-cancel" id="swap-cancel">ยกเลิก</button><button type="button" class="sw-ok" id="swap-ok">บันทึก</button></div></div>`;
+      document.body.appendChild(ov);
+    }
+    document.getElementById("swap-h").textContent = title;
+    document.getElementById("swap-b").innerHTML = bodyHtml;
+    document.getElementById("swap-ok").textContent = okLabel || "บันทึก";
+    ov.style.display = "flex"; swapAsking = true;
+    const done = (v)=>{ ov.style.display = "none"; swapAsking = false; okB.onclick = null; noB.onclick = null; res(v); };
+    const okB = document.getElementById("swap-ok"), noB = document.getElementById("swap-cancel");
+    okB.onclick = ()=> done(true); noB.onclick = ()=> done(false);
+  });
+}
+// เปลี่ยนชื่อจากหน้าจอ (แท็บ Assign หรือแท็บมอบหมาย)
+async function changeSlotName(day, shift, role, newName, el){
+  const rec0 = assign[day][shift], prev = slotName(rec0, role);
+  if(newName === prev) return;
+  if(swapLocked()){
+    const orig = (rec0.plan && rec0.plan[role] !== undefined) ? rec0.plan[role] : prev;
+    if(orig){                                                          // ช่องนี้มีชื่อตามตารางแล้ว → ถามก่อน
+      const where = `วันที่ ${day} เวร${shift} · ${roleLabel(role)}`;
+      const undo = newName === orig;
+      const ok = await askConfirm(undo ? "ยกเลิกการแลกเวร" : "บันทึกการแลกเวร",
+        `${where}<div class="sw-who">${undo ? `กลับเป็นชื่อเดิม: <span class="sw-new">${escapeHtml(orig)}</span>`
+          : `<span class="sw-old">${escapeHtml(orig)}</span> → <span class="sw-new">${escapeHtml(newName || "(ว่าง)")}</span>`}</div>`,
+        undo ? "ยกเลิกการแลก" : "บันทึก");
+      if(!ok){ if(el && el.isConnected) el.value = slotName(assign[day][shift], role); return; }
+    }
+  }
+  applySlotChange(day, shift, role, newName);
+  renderAssignDays();
+  syncWorkNameCells(day, shift);
+  renderSummary();
+  if(currentTab === "history") renderHistory();
+  scheduleCloudSave({ type: "click", target: document.body });
+}
+// รายการที่กด "เปลี่ยนเวร" ค้างไว้แต่ไม่ได้ Commit (ระบบเดิม) → บันทึกให้
+function migratePendingSwaps(){
+  let n = 0;
+  for(let d=1; d<=NUM_DAYS; d++) SHIFTS.forEach(sh=>{
+    const rec = assign[d] && assign[d][sh];
+    if(!rec || !rec.pendingSwap) return;
+    if(rec.baseline){
+      ROLES.forEach(role=>{
+        const cur = slotName(rec, role), was = rec.baseline[role];
+        if(was !== undefined && was !== cur){
+          changeLog.push({ day: String(d), shift: sh, role, from: was || "(ว่าง)", to: cur || "(ว่าง)", time: stampText(Date.now()) });
+          rec.swappedRoles = rec.swappedRoles || {}; rec.swappedRoles[role] = true; n++;
+        }
+      });
+    }
+    rec.pendingSwap = false; rec.baseline = null;
+  });
+  return n;
+}
+function renderSwapLockBar(){
+  const el = document.getElementById("swap-lock-bar"); if(!el) return;
+  const mode = swapMode(), month = getMonthLabel();
+  if(mode === "open"){
+    el.innerHTML = `<div class="lockbar open"><div class="lb-text"><b>ยังไม่ยืนยันตาราง ${month}</b><br>จัดตาราง/แก้ชื่อได้อิสระ ยังไม่บันทึกเป็นการแลกเวร</div><button type="button" class="lb-btn" id="btn-swap-lock">ยืนยันตาราง</button></div>`;
+  } else {
+    const when = mode === "manual" ? `ยืนยันตารางแล้ว ${stampText(swapLockAt)}` : `เริ่มบันทึกการแลกเวรแล้ว (อัตโนมัติตั้งแต่ 1 ${MONTH_SHORT[currentMIdx()]})`;
+    el.innerHTML = `<div class="lockbar on"><div class="lb-text"><b>${when}</b><br>เปลี่ยนชื่อในตาราง = บันทึกการแลกเวร</div></div>`;
+  }
+}
+document.addEventListener("click", async (e)=>{
+  if(!(e.target && e.target.id === "btn-swap-lock")) return;
+  if(!loadOk) return;
+  const ok = await askConfirm("ยืนยันตาราง", `ยืนยันตาราง <b>${getMonthLabel()}</b> ?<br>หลังจากนี้ การเปลี่ยนชื่อในตารางจะถูกบันทึกเป็นการแลกเวร`, "ยืนยันตาราง");
+  if(!ok) return;
+  swapLockAt = Date.now();
+  renderSwapLockBar();
+  scheduleCloudSave({ type: "click", target: document.body });
+});
 function ensureAssignDays(){
   for(let d=1; d<=NUM_DAYS; d++){
     if(!assign[d]) assign[d] = {};
@@ -512,9 +666,13 @@ function buildInfectOptions(selected){
   });
   return html;
 }
-function nameCellHtml(name, changed){
-  if(!name) return `<span class="name-cell empty">ยังไม่ได้ assign</span>`;
-  return `<span class="name-cell${changed?" changed-name":""}">${name}</span>`;
+function nameCellHtml(name, changed, day, shift, role){
+  if(day === undefined){
+    if(!name) return `<span class="name-cell empty">ยังไม่ได้ assign</span>`;
+    return `<span class="name-cell${changed?" changed-name":""}">${name}</span>`;
+  }
+  return `<select class="work-name-select${changed?" changed-name":""}" data-day="${day}" data-shift="${shift}" data-role="${role}">${buildOptions(ROSTER_RN, name)}</select>` +
+         (changed ? `<span class="changed-tag sm">🔴 เปลี่ยนแล้ว</span>` : "");
 }
 
 /* ---------------- settings: duty editor ---------------- */
@@ -569,76 +727,27 @@ function renderAssignDays(){
       });
       FIXED_KEYS.forEach(key=>{
         if(!fixedAppliesTo(key, shift)) return;
-        html += `<div class="role-item"><label>${FIXED_LABELS[key]}</label>
+        const chgF = isRoleChanged(rec, key);
+        html += `<div class="role-item${chgF?" changed":""}"><label>${FIXED_LABELS[key]}${chgF?' <span class="changed-tag">🔴 เปลี่ยนแล้ว</span>':""}</label>
           <select class="fixed-select" data-day="${d}" data-shift="${shift}" data-key="${key}">${buildOptions(ROSTER_RN, rec[key].name)}</select></div>`;
       });
-      const btnLabel = rec.pendingSwap ? "✅ Commit" : "🔁 เปลี่ยนเวร";
-      const hasFixedBox = FIXED_KEYS.some(k=>fixedAppliesTo(k, shift));
-      html += `<button class="btn-swap${rec.pendingSwap?" pending":""}${hasFixedBox?"":" wide"}" data-day="${d}" data-shift="${shift}">${btnLabel}</button>`;
       html += `</div></div>`;
     });
     html += `</div>`;
   }
   document.getElementById("assign-days").innerHTML = html;
   updateRestoreBanner();
+  renderSwapLockBar();
 }
 document.getElementById("assign-days").addEventListener("change", (e)=>{
   const t = e.target;
   const day = t.dataset.day, shift = t.dataset.shift;
   if(!day || !shift) return;
   const rec = assign[day][shift];
-  if(t.classList.contains("role-select")){
-    rec.groups[t.dataset.gi].name = t.value;
-    const role = rec.groups[t.dataset.gi].role;
-    const changed = isRoleChanged(rec, role, t.value);
-    const item = t.closest(".role-item");
-    item.classList.toggle("changed", changed);
-    let tag = item.querySelector(".changed-tag");
-    if(changed && !tag){
-      item.querySelector("label").insertAdjacentHTML("beforeend", ' <span class="changed-tag">🔴 เปลี่ยนแล้ว</span>');
-    } else if(!changed && tag){
-      tag.remove();
-    }
-    if(Number(t.dataset.gi)===0) renderSummary();
-    syncWorkNameCells(day, shift);
-  } else if(t.classList.contains("fixed-select")){
-    rec[t.dataset.key].name = t.value;
-    syncWorkNameCells(day, shift);
-  }
-});
-document.getElementById("assign-days").addEventListener("click", (e)=>{
-  const btn = e.target.closest(".btn-swap");
-  if(!btn) return;
-  const day = btn.dataset.day, shift = btn.dataset.shift;
-  const rec = assign[day][shift];
-  const currentVals = {};
-  rec.groups.forEach(g=> currentVals[g.role] = g.name);
-
-  if(!rec.pendingSwap){
-    // 1st click: start tracking — snapshot current names, no log yet
-    rec.baseline = currentVals;
-    rec.pendingSwap = true;
-  } else {
-    // 2nd click (Commit): log whatever actually changed since the snapshot, then reset
-    const now = new Date();
-    const timeStr = now.toLocaleString("th-TH", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
-    ROLES.forEach(role=>{
-      if(rec.baseline[role] !== currentVals[role]){
-        changeLog.push({
-          day, shift, role,
-          from: rec.baseline[role] || "(ว่าง)",
-          to: currentVals[role] || "(ว่าง)",
-          time: timeStr
-        });
-        rec.swappedRoles[role] = true; // persists after commit — red marker stays
-      }
-    });
-    if(currentTab === "history") renderHistory();
-    rec.baseline = null;
-    rec.pendingSwap = false;
-  }
-  renderAssignDays();
-  syncWorkNameCells(day, shift);
+  let role = null;
+  if(t.classList.contains("role-select")) role = rec.groups[t.dataset.gi].role;
+  else if(t.classList.contains("fixed-select")) role = t.dataset.key;
+  if(role) changeSlotName(day, shift, role, t.value, t);
 });
 
 /* ---------------- tab 2: มอบหมายงาน (bed table) ---------------- */
@@ -654,8 +763,8 @@ function buildShiftTable(day, shift){
     g.beds.forEach((bed, bi)=>{
       html += `<tr class="${gi % 2 === 0 ? "grp-even" : "grp-odd"}">`;
       if(bi===0){
-        const changed = isRoleChanged(rec, g.role, g.name);
-        html += `<td rowspan="2" class="name-slot" data-gi="${gi}">${nameCellHtml(g.name, changed)}</td>`;
+        const changed = isRoleChanged(rec, g.role);
+        html += `<td rowspan="2" class="name-slot" data-gi="${gi}">${nameCellHtml(g.name, changed, day, shift, g.role)}</td>`;
         html += `<td rowspan="2" class="role-cell">${ROLE_LABELS[g.role]}</td>`;
       }
       html += `<td><select class="bed-num" data-day="${day}" data-shift="${shift}" data-gi="${gi}" data-bi="${bi}">${buildBedOptions(bed.bed)}</select></td>`;
@@ -675,7 +784,7 @@ function buildShiftTable(day, shift){
     FIXED_KEYS.forEach(key=>{
       const dutyText = DUTY_CONFIG[shift][key] || "";
       html += `<tr class="fixed-row row-${key}">
-        <td class="name-slot" data-key="${key}">${nameCellHtml(rec[key].name)}</td>
+        <td class="name-slot" data-key="${key}">${nameCellHtml(rec[key].name, isRoleChanged(rec, key), day, shift, key)}</td>
         <td class="role-cell">${FIXED_LABELS[key]}</td>
         <td colspan="6" class="duty-cell">${dutyText}</td>
         <td>${brkInput(day, shift, key, "fixed-brk")}</td>
@@ -724,10 +833,9 @@ function syncWorkNameCells(day, shift){
   table.querySelectorAll(".name-slot").forEach(td=>{
     if(td.dataset.gi !== undefined && td.dataset.gi !== ""){
       const g = rec.groups[td.dataset.gi];
-      const changed = isRoleChanged(rec, g.role, g.name);
-      td.innerHTML = nameCellHtml(g.name, changed);
+      td.innerHTML = nameCellHtml(g.name, isRoleChanged(rec, g.role), day, shift, g.role);
     } else if(td.dataset.key){
-      td.innerHTML = nameCellHtml(rec[td.dataset.key].name);
+      td.innerHTML = nameCellHtml(rec[td.dataset.key].name, isRoleChanged(rec, td.dataset.key), day, shift, td.dataset.key);
     }
   });
 }
@@ -735,6 +843,7 @@ document.getElementById("work-days").addEventListener("change", (e)=>{
   const t = e.target;
   const day = t.dataset.day, shift = t.dataset.shift;
   if(!day || !shift) return;
+  if(t.classList.contains("work-name-select")){ changeSlotName(day, shift, t.dataset.role, t.value, t); return; }
   const rec = assign[day][shift];
   if(t.classList.contains("bed-num")){
     const newVal = t.value;
@@ -829,6 +938,7 @@ async function refreshRegPatients(){
   regLoadedAt = Date.now();
   const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest("#work-days");
   if(currentTab === "work" && loadOk && !typing) renderWorkDay();            // ให้ตัวเลือกเตียงบอกชื่อล่าสุด
+  if(currentTab === "cases") renderCases();
 }
 setInterval(refreshRegPatients, 60000);
 function isDischargedName(name){
@@ -890,7 +1000,7 @@ function copyFromPrevShift(day, shift){
   const btn = document.querySelector(`#work-days .copy-prev-btn[data-day="${day}"][data-shift="${shift}"]`);
   if(btn){
     btn.textContent = copiedSlots.length ? `✓ คัดลอก ${copiedSlots.length} เตียงจาก${src.label}` : "ไม่มีช่องว่างให้คัดลอก";
-    setTimeout(()=>{ if(btn.isConnected) btn.textContent = "📋 คัดลอกจากเวรก่อน"; }, 3000);
+    setTimeout(()=>{ if(btn.isConnected) btn.textContent = "คัดลอกจากเวรก่อน"; }, 3000);
   }
   if(skippedDc.length) alert("ไม่ได้คัดลอกผู้ป่วยที่จำหน่ายแล้ว:\n" + skippedDc.join("\n"));
 }
@@ -982,8 +1092,8 @@ function renderSummary(){
     html += `<td style="font-weight:700">${c.total}</td><td style="font-weight:700;color:var(--navy-deep)">${points.toFixed(1)}</td></tr>`;
   });
   html += `</table>`;
-  html += `<button class="export-btn" id="btn-export-summary">📤 Export สรุปความถี่ + ประวัติแลกเวร (.xlsx)</button>`;
-  html += `<button class="export-btn" id="btn-export-p4p" style="background:var(--ok);">📤 Export P4P รายคน + สรุป (.xlsx)</button>`;
+  html += `<button class="export-btn" id="btn-export-summary">Export สรุปความถี่ + ประวัติแลกเวร (.xlsx)</button>`;
+  html += `<button class="export-btn" id="btn-export-p4p" style="background:var(--ok);">Export P4P รายคน + สรุป (.xlsx)</button>`;
   el.innerHTML = html;
 
   document.getElementById("btn-export-summary").addEventListener("click", exportCombinedXlsx);
@@ -1160,7 +1270,7 @@ function exportCombinedXlsx(){
   ws1["!cols"] = [{wch:20},{wch:8},{wch:8},{wch:8},{wch:8},{wch:22}];
 
   const historyRows = [["วัน","เวร","ตำแหน่ง","เปลี่ยนจาก","เปลี่ยนเป็น","เวลาที่บันทึก"]];
-  changeLog.forEach(c=> historyRows.push([c.day, c.shift, ROLE_LABELS[c.role], c.from, c.to, c.time]));
+  allSwapRows().forEach(c=> historyRows.push([c.day, c.shift, roleLabel(c.role), c.from, c.to, c.time]));
   const ws2 = XLSX.utils.aoa_to_sheet(historyRows);
   ws2["!cols"] = [{wch:6},{wch:8},{wch:12},{wch:18},{wch:18},{wch:18}];
 
@@ -1171,28 +1281,57 @@ function exportCombinedXlsx(){
 }
 
 /* ---------------- tab: ประวัติแลกเวร ---------------- */
+function autoSwapEntries(){
+  const out = [];
+  for(let d=1; d<=NUM_DAYS; d++) SHIFTS.forEach(sh=>{
+    const rec = assign[d] && assign[d][sh];
+    if(rec && rec.swap) Object.keys(rec.swap).forEach(role=>{
+      const x = rec.swap[role]; if(x) out.push({ day: d, shift: sh, role, from: x.from, to: x.to, at: x.at || 0, time: stampText(x.at || Date.now()) });
+    });
+  });
+  return out.sort((a,b)=> b.at - a.at);
+}
+function allSwapRows(){                                  // ใหม่ (ล่าสุดก่อน) แล้วตามด้วยประวัติแบบเดิม
+  const rows = autoSwapEntries().map(x=> Object.assign({ auto: true }, x));
+  for(let i = changeLog.length - 1; i >= 0; i--) rows.push(Object.assign({ auto: false }, changeLog[i]));
+  return rows;
+}
 function renderHistory(){
   const el = document.getElementById("history-content");
-  if(changeLog.length === 0){
-    el.innerHTML = `<div class="history-empty">ยังไม่มีการแลกเวร — เมื่อกด "🔁 เปลี่ยนเวร" แล้วมีชื่อเปลี่ยนจริง จะขึ้นที่นี่</div>`;
+  const rows = allSwapRows();
+  if(rows.length === 0){
+    el.innerHTML = `<div class="history-empty">ยังไม่มีการแลกเวร — หลังยืนยันตาราง ถ้าเปลี่ยนชื่อในตาราง จะขึ้นที่นี่อัตโนมัติ</div>`;
     return;
   }
-  let html = `<table class="history-table"><tr><th>วัน/เวร</th><th>ตำแหน่ง</th><th>เปลี่ยนจาก → เป็น</th><th>เวลาที่บันทึก</th></tr>`;
-  for(let i = changeLog.length - 1; i >= 0; i--){
-    const c = changeLog[i];
+  let html = `<table class="history-table"><tr><th>วัน/เวร</th><th>ตำแหน่ง</th><th>เปลี่ยนจาก → เป็น</th><th>เวลาที่บันทึก</th><th></th></tr>`;
+  rows.forEach(c=>{
     html += `<tr>
       <td>วัน ${c.day}<br><span style="color:${SHIFT_COLOR[c.shift]}">เวร${c.shift}</span></td>
-      <td>${ROLE_LABELS[c.role]}</td>
-      <td><span class="swap-old">${c.from}</span><span class="swap-arrow">→</span><span class="swap-new">${c.to}</span></td>
+      <td>${roleLabel(c.role)}</td>
+      <td><span class="swap-old">${escapeHtml(c.from)}</span><span class="swap-arrow">→</span><span class="swap-new">${escapeHtml(c.to)}</span></td>
       <td>${c.time}</td>
+      <td>${c.auto ? `<button type="button" class="hist-del" data-day="${c.day}" data-shift="${c.shift}" data-role="${c.role}" title="ไม่ใช่การแลก (แก้ตาราง)">×</button>` : ""}</td>
     </tr>`;
-  }
+  });
   html += `</table>`;
-  html += `<button class="export-btn" id="btn-export-history">📤 Export สรุปความถี่ + ประวัติแลกเวร (.xlsx)</button>`;
+  html += `<button class="export-btn" id="btn-export-history">Export สรุปความถี่ + ประวัติแลกเวร (.xlsx)</button>`;
   el.innerHTML = html;
-
   document.getElementById("btn-export-history").addEventListener("click", exportCombinedXlsx);
 }
+document.getElementById("history-content").addEventListener("click", async (e)=>{
+  const b = e.target.closest && e.target.closest(".hist-del"); if(!b || !loadOk) return;
+  const day = b.dataset.day, shift = b.dataset.shift, role = b.dataset.role;
+  const rec = assign[day] && assign[day][shift]; if(!rec || !rec.swap || !rec.swap[role]) return;
+  const x = rec.swap[role];
+  const ok = await askConfirm("ลบรายการแลกเวร", `วันที่ ${day} เวร${shift} · ${roleLabel(role)}<div class="sw-who">${escapeHtml(x.from)} → ${escapeHtml(x.to)}</div>
+    ถือว่าเป็น <b>การแก้ตาราง ไม่ใช่การแลกเวร</b><br>ชื่อ ${escapeHtml(slotName(rec, role) || "(ว่าง)")} จะเป็นชื่อตามตาราง`, "ลบรายการ");
+  if(!ok) return;
+  const r2 = assign[day][shift];
+  if(r2.swap) delete r2.swap[role];
+  r2.plan = r2.plan || {}; r2.plan[role] = slotName(r2, role);
+  renderHistory(); renderAssignDays(); syncWorkNameCells(day, shift);
+  scheduleCloudSave({ type: "click", target: document.body });
+});
 
 /* ---------------- generate / tabs ---------------- */
 function generateAll(){
@@ -1210,6 +1349,7 @@ function generateAll(){
   renderAssignDays();
   renderWorkDay();
   renderSummary();
+  if(currentTab === "cases") renderCases();
 }
 
 document.getElementById("work-day-input").addEventListener("input", renderWorkDay);
@@ -1221,8 +1361,10 @@ document.getElementById("btn-generate").addEventListener("click", ()=>{
   scheduleCloudSave({ type: "click", target: document.body });
   document.querySelector("details.settings").removeAttribute("open");
 });
+var tabScroll = {};                   // ตำแหน่งเลื่อนของแต่ละแท็บ — สลับแท็บไปมาแล้วกลับมาที่เดิม
 document.querySelectorAll("nav.tabs button").forEach(btn=>{
   btn.addEventListener("click", ()=>{
+    if(btn.dataset.tab !== currentTab) tabScroll[currentTab] = window.scrollY;
     document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("active"));
     btn.classList.add("active");
     document.querySelectorAll("section.panel").forEach(p=>p.classList.remove("active"));
@@ -1232,9 +1374,109 @@ document.querySelectorAll("nav.tabs button").forEach(btn=>{
     if(currentTab === "work" && Date.now() - regLoadedAt > 60000) refreshRegPatients();
     document.getElementById("jumpbar").style.display = (currentTab==="assign") ? "flex" : "none";
     if(currentTab === "work") renderWorkDay();
+    if(currentTab === "cases"){ renderCases(); if(Date.now() - regLoadedAt > 60000) refreshRegPatients(); }
     if(currentTab === "summary") renderSummary();
     if(currentTab === "history") renderHistory();
+    restoreTabScroll();
   });
+});
+function restoreTabScroll(){
+  const y = tabScroll[currentTab];
+  if(y !== undefined){ window.scrollTo(0, y); if(currentTab === "assign") syncPickToScreen(); return; }
+  if(currentTab === "assign"){                                     // เข้าแท็บ Assign ครั้งแรก → ไปวันที่ในช่อง "ไปวันที่"
+    const v = document.getElementById("date-pick").value, d = parseInt(String(v).slice(8, 10));
+    const el = document.getElementById("assignday-" + (d || 1));
+    if(el && loadOk) el.scrollIntoView({ behavior: "auto", block: "start" });
+  }
+}
+/* ช่อง "ไปวันที่" เปลี่ยนตามวันที่อยู่บนจอ (แท็บ Assign) — กดเลือกวันไหนก็เด้งไปได้เสมอ */
+let spyRaf = 0;
+function currentAssignDayOnScreen(){
+  const top = 110;                                                 // ใต้แถบแท็บ + แถบไปวันที่
+  const days = document.querySelectorAll('#assign-days [id^="assignday-"]');
+  for(const el of days){ if(el.getBoundingClientRect().bottom > top) return parseInt(el.id.slice(10)); }
+  return 0;
+}
+function syncPickToScreen(){
+  const pick = document.getElementById("date-pick");
+  if(!loadOk || currentTab !== "assign" || document.activeElement === pick) return;
+  const d = currentAssignDayOnScreen(); if(!d) return;
+  const v = isoOf(currentYBE(), currentMIdx(), d);
+  if(pick.value !== v) pick.value = v;
+}
+window.addEventListener("scroll", ()=>{
+  if(currentTab !== "assign" || spyRaf) return;
+  spyRaf = requestAnimationFrame(()=>{ spyRaf = 0; syncPickToScreen(); });
+}, { passive: true });
+
+/* ---------------- ยอดรับเคส: นับจากชื่อ "ผู้รับเคส" ที่บันทึกในระบบลงทะเบียน ----------------
+   ไม่ได้เก็บตัวเลขแยก — ทุกครั้งที่เปิดแท็บ นับใหม่จากข้อมูลผู้ป่วยล่าสุด
+   เดือน = รับเข้าในเดือนที่เลือก · รวมทั้งหมด = รับเข้าตั้งแต่ 1 ธ.ค. 2569 ถึงสิ้นเดือนที่เลือก
+   แสดงทุกคนในรายชื่อพยาบาล ตามลำดับในตั้งค่า (คนที่ไม่มีเคส = 0) */
+const CASES_START = "2026-12-01";
+function casesMonthInfo(){
+  const mIdx = parseInt(document.getElementById("month-select").value);
+  const yBE  = parseInt(document.getElementById("year-input").value);
+  const y = yBE - 543, mm = String(mIdx + 1).padStart(2, "0");
+  const last = new Date(y, mIdx + 1, 0).getDate();
+  return { mIdx, yBE, from: `${y}-${mm}-01`, to: `${y}-${mm}-${String(last).padStart(2, "0")}`,
+           short: `${MONTH_SHORT[mIdx]} ${String(yBE).slice(-2)}`, full: getMonthLabel() };
+}
+function caseAdmitDay(p){
+  const t = String(p && p.admitDate || "").match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  return t ? `${t[1]}-${t[2].padStart(2, "0")}-${t[3].padStart(2, "0")}` : "";
+}
+function computeCaseCounts(){
+  const info = casesMonthInfo();
+  const seen = {}, names = ROSTER_RN.filter(n => n && !seen[n] && (seen[n] = 1));
+  const month = {}, total = {};
+  names.forEach(n => { month[n] = 0; total[n] = 0; });
+  (regPatients || []).forEach(p => {
+    const who = String(p.admittedBy || "").trim();
+    if(!Object.prototype.hasOwnProperty.call(total, who)) return;
+    const d = caseAdmitDay(p);
+    if(!d || d < CASES_START || d > info.to) return;
+    total[who]++;
+    if(d >= info.from) month[who]++;
+  });
+  return { info, names, month, total };
+}
+function casesTableHtml(c){
+  let html = `<table class="cases-table"><tr><th style="width:48px">ลำดับ</th><th>ผู้รับเคส</th><th style="width:22%">${c.info.short}</th><th style="width:24%">รวมทั้งหมด</th></tr>`;
+  c.names.forEach((n, i) => {
+    const m = c.month[n], t = c.total[n];
+    html += `<tr><td>${i + 1}</td><td class="nm">${escapeHtml(n)}</td><td class="${m ? "" : "zero"}">${m}</td><td class="${t ? "" : "zero"}">${t}</td></tr>`;
+  });
+  return html + `</table>`;
+}
+function renderCases(){
+  const el = document.getElementById("cases-content"); if(!el) return;
+  const info = casesMonthInfo();
+  if(info.to < CASES_START){ el.innerHTML = `<div class="cases-note">เริ่มนับยอดรับเคส ธ.ค. 2569</div>`; return; }
+  if(!regPatients){ el.innerHTML = `<div class="cases-note">กำลังโหลดข้อมูลผู้ป่วย...</div>`; return; }
+  const c = computeCaseCounts();
+  if(!c.names.length){ el.innerHTML = `<div class="cases-note">ยังไม่มีรายชื่อพยาบาล — ใส่ได้ที่ ตั้งค่า &gt; พยาบาล</div>`; return; }
+  const at = regLoadedAt ? new Date(regLoadedAt) : null;
+  const atTxt = at ? ` · ข้อมูลล่าสุด ${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")} น.` : "";
+  el.innerHTML = `<div class="cases-title">ยอดรับเคส — ${escapeHtml(info.full)}</div>` + casesTableHtml(c) +
+    `<div class="cases-sub">รวมทั้งหมด = รับตั้งแต่ ธ.ค. 69 ถึง ${info.short}${atTxt}</div>` +
+    `<button class="print-btn" id="btn-print-cases">รายงานยอดรับเคส</button>`;
+}
+function buildCasesReportHtml(){
+  const c = computeCaseCounts(), now = new Date();
+  const stamp = `${now.getDate()} ${MONTH_SHORT[now.getMonth()]} ${now.getFullYear() + 543} เวลา ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")} น.`;
+  document.getElementById("cases-print-report").innerHTML =
+    `<div class="report-title">รายงานยอดรับเคส RCU1 — ${escapeHtml(c.info.full)}</div>` + casesTableHtml(c) +
+    `<div class="cases-sub">รวมทั้งหมด = รับตั้งแต่ 1 ธ.ค. 2569 ถึงสิ้นเดือน ${escapeHtml(c.info.full)} · สร้างเมื่อ ${stamp}</div>`;
+}
+document.getElementById("cases-content").addEventListener("click", async (e)=>{
+  const btn = e.target.closest && e.target.closest("#btn-print-cases"); if(!btn || btn.disabled) return;
+  const orig = btn.textContent;
+  btn.textContent = "กำลังสร้าง PDF..."; btn.disabled = true;
+  try{
+    buildCasesReportHtml();
+    await exportReportAsPdf("cases-print-report", "portrait", `รายงานยอดรับเคส-${getMonthLabel()}.pdf`);
+  }finally{ btn.textContent = orig; btn.disabled = false; }
 });
 
 /* ---------------- PDF export (direct download, no browser print dialog) ---------------- */
@@ -1280,7 +1522,7 @@ function buildAssignReportHtml(){
       const rec = assign[d][shift];
       html += `<tr><td>${d}</td><td>${shift}</td>`;
       rec.groups.forEach(g=>{
-        const chg = rec.swappedRoles && rec.swappedRoles[g.role];
+        const chg = isRoleChanged(rec, g.role);
         const val = escapeHtml(g.name) || "-";
         html += `<td>${chg ? `<span class="chg">${val}</span>` : val}</td>`;
       });
@@ -1299,7 +1541,7 @@ function buildWorkReportHtml(day){
     html += `<div class="report-shift-title">เวร${shift}</div>`;
     html += `<table class="report-table"><tr><th>พยาบาล</th><th>ตำแหน่ง</th><th>เตียง</th><th>ชื่อผู้ป่วย</th><th>Dx</th><th>ประเภท</th><th>เชื้อ</th><th>พัก</th></tr>`;
     rec.groups.forEach(g=>{
-      const chg = rec.swappedRoles && rec.swappedRoles[g.role];
+      const chg = isRoleChanged(rec, g.role);
       const nameVal = escapeHtml(g.name) || "-";
       const nameCell = chg ? `<span class="chg">${nameVal}</span>` : nameVal;
       const brk = brkFor(rec, shift, g.role);
@@ -1328,7 +1570,7 @@ function buildWorkReportHtml(day){
 document.getElementById("btn-print-assign").addEventListener("click", async (e)=>{
   const btn = e.currentTarget;
   const original = btn.textContent;
-  btn.textContent = "⏳ กำลังสร้าง PDF...";
+  btn.textContent = "กำลังสร้าง PDF...";
   btn.disabled = true;
   buildAssignReportHtml();
   await exportReportAsPdf("assign-print-report", "portrait", `Assign-Incharge-${getMonthLabel()}.pdf`);
@@ -1365,12 +1607,12 @@ document.getElementById("btn-print-work").addEventListener("click", ()=>{
     `<div class="prev-fit"><div class="prev-sheet" data-w="1100">${document.getElementById("work-print-report").innerHTML}</div></div>`;
   document.getElementById("prev-overlay").style.display = "flex";
   prevFit = true;
-  document.getElementById("prev-zoom").textContent = "🔍 ขยาย";
+  document.getElementById("prev-zoom").textContent = "ขยาย";
   fitPreviewSheet();
 });
 document.getElementById("prev-zoom").addEventListener("click", ()=>{
   prevFit = !prevFit;
-  document.getElementById("prev-zoom").textContent = prevFit ? "🔍 ขยาย" : "↔ พอดีจอ";
+  document.getElementById("prev-zoom").textContent = prevFit ? "ขยาย" : "↔ พอดีจอ";
   fitPreviewSheet();
 });
 document.getElementById("prev-close").addEventListener("click", ()=>{
@@ -1379,7 +1621,7 @@ document.getElementById("prev-close").addEventListener("click", ()=>{
 document.getElementById("prev-download").addEventListener("click", async ()=>{
   const btn = document.getElementById("prev-download");
   const orig = btn.textContent;
-  btn.textContent = "⏳ กำลังสร้าง PDF..."; btn.disabled = true;
+  btn.textContent = "กำลังสร้าง PDF..."; btn.disabled = true;
   try{
     buildWorkReportHtml(currentWorkDay);
     await exportReportAsPdf("work-print-report", "landscape", `มอบหมายงาน-วัน${currentWorkDay}.pdf`);
@@ -1420,16 +1662,16 @@ function setSync(msg, cls){
   let label, color;
   if(cls === "ok"){ label = "☁️ ซิงค์แล้ว"; color = "#00e676"; }
   else if(cls === "busy"){
-    if(/บันทึก/.test(msg)){ label = "⏳ กำลังบันทึก..."; color = "#ffd600"; }
-    else { label = "⏳ กำลังโหลด..."; color = "#00d4ff"; }
+    if(/บันทึก/.test(msg)){ label = "กำลังบันทึก..."; color = "#ffd600"; }
+    else { label = "กำลังโหลด..."; color = "#00d4ff"; }
   }
   else if(cls === "bad"){
     color = "#ff6b6b";
-    if(/เสียหาย/.test(msg)) label = "⚠️ ข้อมูลเสีย แตะเพื่อแก้";
-    else if(/โหลด/.test(msg) && /ไม่สำเร็จ|ไม่ได้/.test(msg) && !/ยังไม่ขึ้นส่วนกลาง/.test(msg)) label = "⚠️ โหลดไม่ได้ แตะดู";
-    else label = "⚠️ ซิงค์ไม่ได้ แตะดู";
+    if(/เสียหาย/.test(msg)) label = "ข้อมูลเสีย แตะเพื่อแก้";
+    else if(/โหลด/.test(msg) && /ไม่สำเร็จ|ไม่ได้/.test(msg) && !/ยังไม่ขึ้นส่วนกลาง/.test(msg)) label = "โหลดไม่ได้ แตะดู";
+    else label = "ซิงค์ไม่ได้ แตะดู";
   }
-  else { label = "⏳ กำลังโหลด..."; color = "#00d4ff"; }
+  else { label = "กำลังโหลด..."; color = "#00d4ff"; }
   el.textContent = label;
   el.title = msg;
   el.className = cls || "";
@@ -1496,6 +1738,7 @@ async function unpackData(d){
 function applyLoadedMonth(d){
   assign = d.assign;
   changeLog = d.changeLog || [];
+  swapLockAt = Number(d.swapLockAt) || 0;
   if(d.numDays) document.getElementById("num-days").value = d.numDays;
   if(d.rosterRN) document.getElementById("roster-rn").value = d.rosterRN;
   if(d.rosterNA) document.getElementById("roster-na").value = d.rosterNA;
@@ -1509,6 +1752,7 @@ function applyLoadedMonth(d){
   document.getElementById("work-day-input").max = NUM_DAYS;
   ensureAssignDays();
   renderJumpSelect(); renderAssignDays(); renderWorkDay(); renderSummary(); renderHistory();
+  if(currentTab === "cases") renderCases();
 }
 
 async function loadMonth(key){
@@ -1548,7 +1792,7 @@ function localMarkSynced(key){
 }
 function currentPayload(){
   return {
-    assign, changeLog,
+    assign, changeLog, swapLockAt,
     numDays: document.getElementById("num-days").value,
     rosterRN: document.getElementById("roster-rn").value,
     rosterNA: document.getElementById("roster-na").value,
@@ -1586,11 +1830,12 @@ function normalizeMonthData(d){
     assign = (d && d.assign) || {};
     NUM_DAYS = parseInt(d && d.numDays) || NUM_DAYS;
     ensureAssignDays();
-    return { assign, changeLog: (d && d.changeLog) || [], numDays: d && d.numDays,
+    return { assign, changeLog: (d && d.changeLog) || [], swapLockAt: (d && d.swapLockAt) || 0, numDays: d && d.numDays,
              rosterRN: d && d.rosterRN, rosterNA: d && d.rosterNA, rosterWK: d && d.rosterWK, cfg: d && d.cfg };
   } finally { assign = keepA; NUM_DAYS = keepN; }
 }
 function hasFocusInData(){
+  if(swapAsking) return true;                                   // กำลังถามยืนยันการแลกเวร
   const a = document.activeElement;
   return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest("#assign-days, #work-days"));
 }
@@ -1633,9 +1878,10 @@ async function cloudSave(){
     if(lastEditT === snapT) localMarkSynced(key);
     else localPut(key, currentPayload(), false);                     // ยังมีของใหม่ค้าง: จดพร้อมฉบับตั้งต้นใหม่
     setSync(`✓ บันทึกเรียบร้อย ${labelOfKey(key)} — ทุกเครื่องเห็นแล้ว (${j.at})`, "ok");
-    if(baseStr) setTimeout(()=> recheckMonth(key, baseStr, snapStr, mergedStr), 4000);
+    const mySeq = ++saveSeq;
+    if(baseStr) setTimeout(()=> recheckMonth(key, baseStr, snapStr, mergedStr, mySeq), 4000);
   }catch(err){
-    setSync("⚠ ยังไม่ขึ้นส่วนกลาง: " + (err.message || err) + " — ข้อมูลเก็บในเครื่องแล้ว จะส่งให้อีกครั้งอัตโนมัติ", "bad");
+    setSync("ยังไม่ขึ้นส่วนกลาง: " + (err.message || err) + " — ข้อมูลเก็บในเครื่องแล้ว จะส่งให้อีกครั้งอัตโนมัติ", "bad");
   }finally{
     saving = false;
     if(saveAgain){ saveAgain = false; cloudSave(); }
@@ -1643,9 +1889,13 @@ async function cloudSave(){
 }
 /* สองเครื่องบันทึกเดือนเดียวกันในวินาทีเดียวกัน เครื่องหลังอาจทับเครื่องแรก:
    ตรวจซ้ำหลังส่ง ถ้าการแก้ของเครื่องนี้หายไป วางกลับเข้าไปใหม่ (ไม่ทับของเครื่องอื่น) */
-async function recheckMonth(key, baseStr, ownStr, savedStr){
+let saveSeq = 0;                       // นับรอบบันทึกที่สำเร็จ — ตรวจซ้ำเฉพาะรอบล่าสุด
+async function recheckMonth(key, baseStr, ownStr, savedStr, seq){
   try{
     if(key !== loadedKey || !loadOk) return;
+    // บันทึกรอบใหม่กว่าเกิดขึ้นแล้ว (หรือกำลังจะบันทึก) → ให้รอบนั้นตรวจเอง
+    // ถ้าใช้ฉบับเก่าเทียบ จะดึงค่าที่ผู้ใช้เพิ่งแก้กลับคืนมาผิด ๆ (เช่น เปลี่ยนชื่อแล้วเปลี่ยนกลับ)
+    if(seq !== saveSeq || saving || cloudDirty) return;
     const srv = await loadMonth(key);
     if(!srv.ok || !srv.found) return;
     const srvN = normalizeMonthData(srv.data), srvStr = JSON.stringify(srvN);
@@ -1731,7 +1981,8 @@ function goToDay(day, scroll){
   document.getElementById("work-day-input").value = day;
   renderWorkDay();
   const el = document.getElementById("assignday-" + day);
-  if(scroll !== false && el && currentTab !== "work") el.scrollIntoView({ behavior:"smooth", block:"start" });
+  if(scroll !== false && el && currentTab === "assign") el.scrollIntoView({ behavior:"auto", block:"start" });
+  if(currentTab !== "assign" && typeof tabScroll === "object" && tabScroll) delete tabScroll.assign;           // เลือกวันจากแท็บอื่น → กลับมาแท็บ Assign ให้ไปวันนั้น
 }
 
 /* เปลี่ยนเดือน: บันทึกของค้างในเดือนเดิมก่อน -> ล้างหน้าจอเป็นเดือนใหม่ (ไม่ให้ชื่อเดือนเก่าค้าง) -> โหลดเดือนใหม่ -> ไปวันที่ที่ต้องการ */
@@ -1746,7 +1997,8 @@ async function switchToMonth(yBE, mIdx, day, scroll){
   document.body.classList.add("locked-ui");              // ยังไม่โหลดเสร็จ ห้ามพิมพ์ (กันพิมพ์ลงตารางที่จะถูกแทนที่)
   document.getElementById("month-select").value = String(mIdx);
   document.getElementById("year-input").value = String(yBE);
-  assign = {}; changeLog = [];
+  assign = {}; changeLog = []; swapLockAt = 0;
+  if(typeof tabScroll === "object" && tabScroll) Object.keys(tabScroll).forEach(k=> delete tabScroll[k]);
   document.getElementById("num-days").value = String(daysInMonthBE(yBE, mIdx));
   generateAll();
   setSync(`กำลังโหลด ${getMonthLabel()}...`, "busy");
@@ -1775,6 +2027,7 @@ async function switchToMonth(yBE, mIdx, day, scroll){
     else { monthBase = JSON.stringify(currentPayload()); setSync(`ยังไม่มีข้อมูลของ ${getMonthLabel()} ในส่วนกลาง`, "ok"); }
     loadedKey = key; loadOk = true;
     document.body.classList.remove("locked-ui");
+    if(migratePendingSwaps() > 0){ renderAssignDays(); renderHistory(); scheduleCloudSave({ type: "click", target: document.body }); }
   } else {
     loadedKey = key; loadOk = false; lastLoadError = r;
     if(r.corrupt) setSync(`ข้อมูล ${getMonthLabel()} ในส่วนกลางเสียหาย อ่านไม่ได้ — แตะที่นี่เพื่อล้างและเริ่มเดือนนี้ใหม่`, "bad");
@@ -1838,11 +2091,11 @@ document.getElementById("sync-status").addEventListener("click", ()=>{
 (function boot(){
   // เปิดหน้า: กลับไปแท็บที่ใช้ล่าสุด
   let last = null; try{ last = localStorage.getItem("rcu_assign_last_tab"); }catch(e){}
-  if(["assign","work","summary","history"].indexOf(last) >= 0 && last !== currentTab){
+  if(["assign","work","cases","summary","history"].indexOf(last) >= 0 && last !== currentTab){
     const b = document.querySelector('nav.tabs button[data-tab="' + last + '"]'); if(b) b.click();
   }
   const n = new Date();
-  switchToMonth(n.getFullYear() + 543, n.getMonth(), n.getDate(), false);   // ไม่เลื่อนจอเองตอนเปิด
+  switchToMonth(n.getFullYear() + 543, n.getMonth(), n.getDate());          // เปิดหน้า → ไปวันนี้
 })();
 </script>
 </body>
