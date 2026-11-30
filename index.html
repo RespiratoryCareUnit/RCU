@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RCU1 — ระบบบริหารจัดการผู้ป่วย</title>
 
-<style>:root{--bg:#F0F4FB;--bg2:#FFFFFF;--bg3:#E2EAF4;--border:#B8CCE4;--border2:#8AAAD0;--text:#1A2B45;--muted:#5A7A9A;--dim:#3A6A9A;--blue:#1565C0;--green:#2E7D32;--red:#C62828;--amber:#F57F17;--purple:#6A1B9A;--orange:#E65100;--blue-bg:#E3F0FB;--green-bg:#E8F5E9;--red-bg:#FFEBEE;--amber-bg:#FFFDE7;--fs-xs:clamp(9px,1.2vw,11px);--fs-sm:clamp(11px,1.4vw,13px);--fs-md:clamp(12px,1.6vw,14px);--fs-lg:clamp(14px,1.8vw,16px)}*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans Thai','IBM Plex Mono',sans-serif;min-height:100vh;font-size:var(--fs-md)}*{font-family:'IBM Plex Sans Thai','IBM Plex Mono',sans-serif}::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:#f0f4ff}::-webkit-scrollbar-thumb{background:#a0b4d0;border-radius:3px}#app-header{background:#C5D8EF;border-bottom:1px solid #A8C4E0;padding:10px 18px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100}.logo{background:linear-gradient(135deg,#0D2B5E,#1976D2);border-radius:10px;padding:8px 14px;font-weight:800;font-size:20px;letter-spacing:3px;color:#fff;box-shadow:0 2px 12px #1565C044;font-family:'IBM Plex Mono','IBM Plex Mono';flex-shrink:0}.header-title{color:var(--text);font-weight:700;font-size:var(--fs-lg)}.header-sub{color:#0D2B5E;font-size:11px;font-weight:700;white-space:nowrap}.census-badge{margin-left:auto;background:var(--bg2);border:1px solid #00e67644;border-radius:10px;padding:8px 18px;text-align:center;min-width:70px}.census-badge .num{color:var(--green);font-size:clamp(20px,2.5vw,28px);font-weight:800;line-height:1;font-family:'IBM Plex Mono','IBM Plex Mono'}.census-badge .lbl{color:var(--muted);font-size:var(--fs-xs);margin-top:2px}#tabs{display:flex;background:#FFFFFF;border-bottom:2px solid var(--border);padding:0 12px;overflow-x:auto;box-shadow:0 1px 4px #1565C011}.tab-btn{background:none;border:none;padding:13px 18px;font-size:var(--fs-sm);font-weight:700;cursor:pointer;letter-spacing:.4px;color:#5A7A9A;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s;white-space:nowrap;font-family:'IBM Plex Sans Thai',sans-serif}.tab-btn:hover{color:var(--blue);background:#f0f6ff;border-radius:6px 6px 0 0}.tab-btn.active{color:#0D47A1;border-bottom-color:#1565C0;background:#EEF4FF;border-radius:6px 6px 0 0}.tab-btn[data-tab="list"].active{color:#1B5E20;border-bottom-color:#2E7D32;background:#E8F5E9}.tab-btn[data-tab="discharge"].active{color:#E65100;border-bottom-color:#F57F17;background:#FFF8E1}.tab-btn[data-tab="dashboard"].active{color:#4A148C;border-bottom-color:#6A1B9A;background:#F3E5F5}#content{padding:24px;max-width:920px;margin:0 auto}.tab-panel{display:none}.tab-panel.active{display:block}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.form-grid.full{grid-template-columns:1fr}.field{margin-bottom:14px}.field label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:5px;letter-spacing:.9px;text-transform:uppercase}.field label .req{color:var(--red);margin-left:3px}input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{background:#ffffff;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 13px;width:100%;font-size:var(--fs-md);outline:none;font-family:'IBM Plex Sans Thai',sans-serif;transition:border-color .15s;color-scheme:light}input:focus,select:focus,textarea:focus{border-color:var(--blue)}select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237bb8d4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}textarea{resize:vertical;min-height:80px}.span2{grid-column:1/-1}.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}.chip{cursor:pointer;border-radius:20px;padding:4px 13px;font-size:var(--fs-sm);font-weight:600;border:1px solid var(--border);color:var(--muted);background:transparent;transition:all .15s;user-select:none}.chip.on{color:var(--blue);border-color:var(--blue);background:var(--blue-bg)}.chip.on.amber{color:var(--amber);border-color:var(--amber);background:var(--amber-bg)}.btn{border:none;border-radius:8px;color:#fff;padding:11px 24px;font-size:var(--fs-md);font-weight:700;cursor:pointer;letter-spacing:.4px;font-family:'IBM Plex Sans Thai',sans-serif;transition:opacity .15s}.btn:hover{opacity:.88}.btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}.btn.blue{background:#0ea5e9}.btn.green{background:#00e676}.btn.purple{background:#7c3aed}.btn.amber{background:#d97706}.btn.full{width:100%;padding:13px;font-size:15px}.search-bar{display:flex;gap:10px;margin-bottom:16px}.search-bar input{flex:1}.patient-row{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:11px 15px;cursor:pointer;display:grid;grid-template-columns:90px 1fr auto auto auto;align-items:center;gap:12px;transition:border-color .15s;margin-bottom:7px}.patient-row:hover{border-color:var(--blue)}.hn-tag{background:var(--blue-bg);border-radius:6px;padding:3px 9px;font-size:12px;color:var(--blue);font-weight:700;text-align:center;font-family:'IBM Plex Mono','IBM Plex Mono'}.pt-name{color:var(--text);font-weight:600;font-size:var(--fs-md)}.pt-sub{color:var(--muted);font-size:var(--fs-sm);margin-top:1px}.type-badge{font-size:var(--fs-xs);font-weight:800;border-radius:20px;padding:2px 10px;border:1px solid}.status-badge{font-size:var(--fs-xs);border-radius:20px;padding:2px 10px;border:1px solid}.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-bottom:14px}.stat-card{background:var(--bg2);border-radius:8px;padding:6px 4px;text-align:center;border:1px solid}.stat-card .icon{font-size:14px;margin-bottom:1px}.stat-card .val{font-size:20px;font-weight:800;line-height:1;font-family:'IBM Plex Mono','IBM Plex Mono'}.stat-card .lbl{color:var(--muted);font-size:9px;margin-top:2px;font-weight:600;letter-spacing:.3px}.month-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.month-row{display:flex;justify-content:space-between;padding:6px 10px;background:#f0f4ff;border-radius:6px}.month-row span:first-child{color:var(--muted);font-size:var(--fs-sm)}.month-row span:last-child{color:var(--text);font-size:var(--fs-sm);font-weight:700;font-family:'IBM Plex Mono','IBM Plex Mono'}.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.kpi-box{border-radius:8px;padding:8px;text-align:center;border:1px solid}.kpi-box .knum{font-size:18px;font-weight:800;font-family:'IBM Plex Mono','IBM Plex Mono'}.kpi-box .klbl{color:var(--muted);font-size:11px;margin-top:3px}.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}.bar-rank{color:var(--blue);font-size:var(--fs-sm);width:18px;text-align:right;font-weight:700;font-family:'IBM Plex Mono','IBM Plex Mono'}.bar-wrap{flex:1;background:#f0f4ff;border-radius:4px;overflow:hidden;height:22px;position:relative}.bar-fill{height:100%;transition:width .4s}.bar-label{position:absolute;left:6px;top:0;font-size:var(--fs-xs);color:#ffffff;line-height:22px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.3)}.bar-count{color:var(--text);font-size:var(--fs-sm);font-weight:700;width:24px;text-align:right;font-family:'IBM Plex Mono','IBM Plex Mono'}.modal-overlay{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:rgba(6,15,30,.8);backdrop-filter:blur(4px)}#modal-error,#modal-success{z-index:2000}.modal-box{background:var(--bg3);border:1.5px solid var(--border);border-radius:16px;padding:26px 30px;min-width:320px;max-width:600px;width:90vw;max-height:88vh;overflow-y:auto;box-shadow:0 12px 60px #0009}.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal-title{color:var(--blue);font-weight:700;font-size:var(--fs-lg);letter-spacing:.5px}.modal-close{background:none;border:none;color:var(--muted);font-size:24px;cursor:pointer;line-height:1;padding:0}.detail-table{width:100%;border-collapse:collapse}.detail-table tr{border-bottom:1px solid #a0b4d0}.detail-table tr:last-child{border-bottom:none}.detail-table td{padding:6px 10px;font-size:var(--fs-sm)}.detail-table td:first-child{color:var(--muted);font-weight:600;width:45%}.detail-table td:last-child{color:var(--text)}.modal-success{border-color:#00e676;background:#E8F5E9;text-align:center;padding:36px 48px}.modal-error{border-color:#ff1744;background:#FFEBEE;text-align:center;padding:36px 48px}.modal-icon{font-size:48px;margin-bottom:10px}.modal-msg{font-size:18px;font-weight:700;margin-bottom:16px;white-space:pre-line}.found-box{background:#f0f4ff;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:16px}.found-box .found-label{color:var(--green);font-weight:700;font-size:14px;margin-bottom:5px}.section-title{color:var(--blue);font-weight:700;font-size:var(--fs-md);margin-bottom:12px;display:flex;align-items:center;gap:6px}.filter-row{display:grid;grid-template-columns:1fr 140px 160px;gap:10px;margin-bottom:14px}.panel{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}.empty{color:var(--muted);text-align:center;padding:40px;border:1px dashed var(--border);border-radius:10px;font-size:13px}.month-sel-row{display:flex;gap:10px;margin-bottom:18px;align-items:center}.month-sel-row select{width:auto;flex:none}.extra-panel{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px}.extra-label{color:var(--muted);font-size:11px;font-weight:700;margin-bottom:10px;letter-spacing:.8px;text-transform:uppercase}.los-display{background:var(--green-bg);border:1px solid #00e67644;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:14px;color:var(--green);font-weight:700;text-align:center}.los-display strong{font-family:'IBM Plex Mono','IBM Plex Mono';font-size:16px}.diag-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.tab-panel.active{animation:fadeIn .2s ease}@media(max-width:600px){.form-grid{grid-template-columns:1fr}.filter-row{grid-template-columns:1fr}.patient-row{grid-template-columns:80px 1fr;gap:8px}.patient-row .type-badge,.patient-row .pt-date,.patient-row .status-badge{display:none}.stat-grid{grid-template-columns:repeat(3,1fr)}.diag-grid{grid-template-columns:1fr}.month-grid{grid-template-columns:1fr}.kpi-grid{grid-template-columns:1fr 1fr}}.field input,.field select,.field textarea{color:var(--text)!important}
+<style>:root{--bg:#F0F4FB;--bg2:#FFFFFF;--bg3:#E2EAF4;--border:#B8CCE4;--border2:#8AAAD0;--text:#1A2B45;--muted:#5A7A9A;--dim:#3A6A9A;--blue:#1565C0;--green:#2E7D32;--red:#C62828;--amber:#F57F17;--purple:#6A1B9A;--orange:#E65100;--blue-bg:#E3F0FB;--green-bg:#E8F5E9;--red-bg:#FFEBEE;--amber-bg:#FFFDE7;--fs-xs:clamp(9px,1.2vw,11px);--fs-sm:clamp(11px,1.4vw,13px);--fs-md:clamp(12px,1.6vw,14px);--fs-lg:clamp(14px,1.8vw,16px)}*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans Thai','IBM Plex Mono',sans-serif;min-height:100vh;font-size:var(--fs-md)}*{font-family:'IBM Plex Sans Thai','IBM Plex Mono',sans-serif}::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:#f0f4ff}::-webkit-scrollbar-thumb{background:#a0b4d0;border-radius:3px}#app-header{background:#C5D8EF;border-bottom:1px solid #A8C4E0;padding:10px 18px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100}.logo{background:linear-gradient(135deg,#0D2B5E,#1976D2);border-radius:10px;padding:8px 14px;font-weight:800;font-size:20px;letter-spacing:3px;color:#fff;box-shadow:0 2px 12px #1565C044;font-family:'IBM Plex Mono','IBM Plex Mono';flex-shrink:0}.header-title{color:var(--text);font-weight:700;font-size:var(--fs-lg)}.header-sub{color:#0D2B5E;font-size:11px;font-weight:700;white-space:nowrap}.census-badge{margin-left:auto;background:var(--bg2);border:1px solid #00e67644;border-radius:10px;padding:8px 18px;text-align:center;min-width:70px}.census-badge .num{color:var(--green);font-size:clamp(20px,2.5vw,28px);font-weight:800;line-height:1;font-family:'IBM Plex Mono','IBM Plex Mono'}.census-badge .lbl{color:var(--muted);font-size:var(--fs-xs);margin-top:2px}#tabs{display:flex;background:#FFFFFF;border-bottom:2px solid var(--border);padding:0 12px;overflow-x:auto;box-shadow:0 1px 4px #1565C011}.tab-btn{background:none;border:none;padding:13px 18px;font-size:var(--fs-sm);font-weight:700;cursor:pointer;letter-spacing:.4px;color:#5A7A9A;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s;white-space:nowrap;font-family:'IBM Plex Sans Thai',sans-serif}.tab-btn:hover{color:var(--blue);background:#f0f6ff;border-radius:6px 6px 0 0}.tab-btn.active{color:#0D47A1;border-bottom-color:#1565C0;background:#EEF4FF;border-radius:6px 6px 0 0}.tab-btn[data-tab="list"].active{color:#1B5E20;border-bottom-color:#2E7D32;background:#E8F5E9}.tab-btn[data-tab="discharge"].active{color:#E65100;border-bottom-color:#F57F17;background:#FFF8E1}.tab-btn[data-tab="dashboard"].active{color:#4A148C;border-bottom-color:#6A1B9A;background:#F3E5F5}#content{padding:24px;max-width:920px;margin:0 auto}.tab-panel{display:none}.tab-panel.active{display:block}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.form-grid.full{grid-template-columns:1fr}.field{margin-bottom:14px}.field label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:5px;letter-spacing:.9px;text-transform:uppercase}.field label .req{color:var(--red);margin-left:3px}input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{background:#ffffff;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 13px;width:100%;font-size:var(--fs-md);outline:none;font-family:'IBM Plex Sans Thai',sans-serif;transition:border-color .15s;color-scheme:light}input:focus,select:focus,textarea:focus{border-color:var(--blue)}select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237bb8d4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}textarea{resize:vertical;min-height:80px}.span2{grid-column:1/-1}.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}.chip{cursor:pointer;border-radius:20px;padding:4px 13px;font-size:var(--fs-sm);font-weight:600;border:1px solid var(--border);color:var(--muted);background:transparent;transition:all .15s;user-select:none}.chip.on{color:var(--blue);border-color:var(--blue);background:var(--blue-bg)}.chip.on.amber{color:var(--amber);border-color:var(--amber);background:var(--amber-bg)}.btn{border:none;border-radius:8px;color:#fff;padding:11px 24px;font-size:var(--fs-md);font-weight:700;cursor:pointer;letter-spacing:.4px;font-family:'IBM Plex Sans Thai',sans-serif;transition:opacity .15s}.btn:hover{opacity:.88}.btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}.btn.blue{background:#0ea5e9}.btn.green{background:#00e676}.btn.purple{background:#7c3aed}.btn.amber{background:#d97706}.btn.full{width:100%;padding:13px;font-size:15px}.search-bar{display:flex;gap:10px;margin-bottom:16px}.search-bar input{flex:1}.patient-row{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:11px 15px;cursor:pointer;display:grid;grid-template-columns:90px 1fr auto auto auto;align-items:center;gap:12px;transition:border-color .15s;margin-bottom:7px}.patient-row:hover{border-color:var(--blue)}.hn-tag{background:var(--blue-bg);border-radius:6px;padding:3px 9px;font-size:12px;color:var(--blue);font-weight:700;text-align:center;font-family:'IBM Plex Mono','IBM Plex Mono'}.pt-name{color:var(--text);font-weight:600;font-size:var(--fs-md)}.pt-sub{color:var(--muted);font-size:var(--fs-sm);margin-top:1px}.type-badge{font-size:var(--fs-xs);font-weight:800;border-radius:20px;padding:2px 10px;border:1px solid}.status-badge{font-size:var(--fs-xs);border-radius:20px;padding:2px 10px;border:1px solid}.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-bottom:14px}.stat-card{background:var(--bg2);border-radius:8px;padding:6px 4px;text-align:center;border:1px solid}.stat-card .icon:empty{display:none}.stat-card .icon{font-size:14px;margin-bottom:1px}.stat-card .val{font-size:20px;font-weight:800;line-height:1;font-family:'IBM Plex Mono','IBM Plex Mono'}.stat-card .lbl{color:var(--muted);font-size:9px;margin-top:2px;font-weight:600;letter-spacing:.3px}.month-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.month-row{display:flex;justify-content:space-between;padding:6px 10px;background:#f0f4ff;border-radius:6px}.month-row span:first-child{color:var(--muted);font-size:var(--fs-sm)}.month-row span:last-child{color:var(--text);font-size:var(--fs-sm);font-weight:700;font-family:'IBM Plex Mono','IBM Plex Mono'}.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.kpi-box{border-radius:8px;padding:8px;text-align:center;border:1px solid}.kpi-box .knum{font-size:18px;font-weight:800;font-family:'IBM Plex Mono','IBM Plex Mono'}.kpi-box .klbl{color:var(--muted);font-size:11px;margin-top:3px}.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}.bar-rank{color:var(--blue);font-size:var(--fs-sm);width:18px;text-align:right;font-weight:700;font-family:'IBM Plex Mono','IBM Plex Mono'}.bar-wrap{flex:1;background:#f0f4ff;border-radius:4px;overflow:hidden;height:22px;position:relative}.bar-fill{height:100%;transition:width .4s}.bar-label{position:absolute;left:6px;top:0;font-size:var(--fs-xs);color:#ffffff;line-height:22px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.3)}.bar-count{color:var(--text);font-size:var(--fs-sm);font-weight:700;width:24px;text-align:right;font-family:'IBM Plex Mono','IBM Plex Mono'}.modal-overlay{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:rgba(6,15,30,.8);backdrop-filter:blur(4px)}#modal-error,#modal-success{z-index:2000}.modal-box{background:var(--bg3);border:1.5px solid var(--border);border-radius:16px;padding:26px 30px;min-width:320px;max-width:600px;width:90vw;max-height:88vh;overflow-y:auto;box-shadow:0 12px 60px #0009}.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal-title{color:var(--blue);font-weight:700;font-size:var(--fs-lg);letter-spacing:.5px}.modal-close{background:none;border:none;color:var(--muted);font-size:24px;cursor:pointer;line-height:1;padding:0}.detail-table{width:100%;border-collapse:collapse}.detail-table tr{border-bottom:1px solid #a0b4d0}.detail-table tr:last-child{border-bottom:none}.detail-table td{padding:6px 10px;font-size:var(--fs-sm)}.detail-table td:first-child{color:var(--muted);font-weight:600;width:45%}.detail-table td:last-child{color:var(--text)}.modal-success{border-color:#00e676;background:#E8F5E9;text-align:center;padding:36px 48px}.modal-error{border-color:#ff1744;background:#FFEBEE;text-align:center;padding:36px 48px}.modal-icon:empty{display:none}.modal-icon{font-size:48px;margin-bottom:10px}.modal-msg{font-size:18px;font-weight:700;margin-bottom:16px;white-space:pre-line}.found-box{background:#f0f4ff;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:16px}.found-box .found-label{color:var(--green);font-weight:700;font-size:14px;margin-bottom:5px}.section-title{color:var(--blue);font-weight:700;font-size:var(--fs-md);margin-bottom:12px;display:flex;align-items:center;gap:6px}.filter-row{display:grid;grid-template-columns:1fr 140px 160px;gap:10px;margin-bottom:14px}.panel{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}.empty{color:var(--muted);text-align:center;padding:40px;border:1px dashed var(--border);border-radius:10px;font-size:13px}.month-sel-row{display:flex;gap:10px;margin-bottom:18px;align-items:center}.month-sel-row select{width:auto;flex:none}.extra-panel{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px}.extra-label{color:var(--muted);font-size:11px;font-weight:700;margin-bottom:10px;letter-spacing:.8px;text-transform:uppercase}.los-display{background:var(--green-bg);border:1px solid #00e67644;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:14px;color:var(--green);font-weight:700;text-align:center}.los-display strong{font-family:'IBM Plex Mono','IBM Plex Mono';font-size:16px}.diag-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.tab-panel.active{animation:fadeIn .2s ease}@media(max-width:600px){.form-grid{grid-template-columns:1fr}.filter-row{grid-template-columns:1fr}.patient-row{grid-template-columns:80px 1fr;gap:8px}.patient-row .type-badge,.patient-row .pt-date,.patient-row .status-badge{display:none}.stat-grid{grid-template-columns:repeat(3,1fr)}.diag-grid{grid-template-columns:1fr}.month-grid{grid-template-columns:1fr}.kpi-grid{grid-template-columns:1fr 1fr}}.field input,.field select,.field textarea{color:var(--text)!important}
 /* ===== FAST PASS stamp ===== */
 .fp-btn{display:inline-flex;align-items:center;gap:6px;background:#f3f4f6;border:2px dashed #b0b7c3;color:#9aa3b2;
   border-radius:8px;padding:7px 16px;font-size:13px;font-weight:800;letter-spacing:1.5px;cursor:pointer;
@@ -82,9 +82,9 @@
 </div>
 <!-- TABS -->
 <div id="tabs">
- <button class="tab-btn active" data-tab="register">⏩ ลงทะเบียนรับ</button>
- <button class="tab-btn" data-tab="list">📋 รายชื่อผู้ป่วย</button>
- <button class="tab-btn" data-tab="dashboard">📊 Dashboard</button>
+ <button class="tab-btn active" data-tab="register">ลงทะเบียนรับ</button>
+ <button class="tab-btn" data-tab="list">รายชื่อผู้ป่วย</button>
+ <button class="tab-btn" data-tab="dashboard">Dashboard</button>
 </div>
 <!-- CONTENT -->
 <div id="content">
@@ -92,7 +92,7 @@
  <div class="tab-panel active" id="tab-register">
  <div class="form-grid">
   <div class="field" id="bed-status" style="grid-column:1/-1"></div>
-  <div class="field" id="edit-banner" style="grid-column:1/-1;display:none"><div class="edit-banner"><span>✏️ กำลังแก้ไขข้อมูลผู้ป่วย: <b id="edit-banner-name"></b> <span id="edit-banner-hn"></span></span><button type="button" onclick="cancelEditAdmit()">ยกเลิก</button></div></div>
+  <div class="field" id="edit-banner" style="grid-column:1/-1;display:none"><div class="edit-banner"><span>กำลังแก้ไขข้อมูลผู้ป่วย: <b id="edit-banner-name"></b> <span id="edit-banner-hn"></span></span><button type="button" onclick="cancelEditAdmit()">ยกเลิก</button></div></div>
   <div class="field" style="grid-column:1/-1"><button type="button" id="r-fastpass" class="fp-btn" onclick="toggleFastPassForm()" aria-pressed="false">FAST PASS</button></div>
  <div class="field"><label>ชื่อ-นามสกุล <span class="req">*</span></label><input type="text" id="r-name" oninput="checkRegisterReady()" placeholder="ชื่อ นามสกุล"></div>
  <div class="field"><label>HN <span class="req">*</span></label><input type="text" id="r-hn" oninput="checkRegisterReady()" placeholder="เลข HN"></div>
@@ -148,7 +148,7 @@
  <input type="text" id="r-oxy-spec" placeholder="ระบุ...">
  </div>
  <div class="field" id="r-on-tube-wrap" style="display:none">
- <label>📅 วันที่ On Tube</label>
+ <label>วันที่ On Tube</label>
  <input type="date" id="r-on-tube-date" value="">
  </div>
  <div class="field span2">
@@ -159,7 +159,7 @@
  </div>
  </div>
  <div class="field" id="r-onfc-date-wrap" style="display:none">
- <label>📅 วันที่ On F/C</label>
+ <label>วันที่ On F/C</label>
  <input type="date" id="r-onfc-date" value="">
  </div>
  <div class="field" id="r-onfc-from-wrap" style="display:none">
@@ -184,7 +184,7 @@
  </div>
  </div>
  <div class="field" id="r-offfc-date-wrap" style="display:none">
- <label>📅 วันที่ Off F/C</label>
+ <label>วันที่ Off F/C</label>
  <input type="date" id="r-offfc-date" value="">
  </div>
  <div class="field" id="r-offfc-note-wrap" style="display:none">
@@ -374,7 +374,7 @@
  </div>
  <!-- Sepsis Bundle -->
  <div style="border-top:1px solid #ff174422;padding-top:10px;margin-top:4px">
- <div style="color:#ff9100;font-size:10px;font-weight:700;margin-bottom:8px">🧬 Sepsis Bundle of Care</div>
+ <div style="color:#ff9100;font-size:10px;font-weight:700;margin-bottom:8px">Sepsis Bundle of Care</div>
  <div style="display:flex;flex-direction:column;gap:2px">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #a0b4d022"><span style="color:var(--text);font-size:10px;flex:1">คัดกรอง MEWS >4</span><div style="display:flex;gap:4px"><span id="r-sep-mews-yes" onclick="setSepBundle('mews','yes')" style="cursor:pointer;border-radius:16px;padding:2px 10px;font-size:9px;font-weight:700;border:1px solid #a0b4d0;color:var(--muted)">ใช่</span><span id="r-sep-mews-no" onclick="setSepBundle('mews','no')" style="cursor:pointer;border-radius:16px;padding:2px 10px;font-size:9px;font-weight:700;border:1px solid #a0b4d0;color:var(--muted)">ไม่ใช่</span></div></div>
  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #a0b4d022"><span style="color:var(--text);font-size:10px;flex:1">เจาะ Blood Lactate / Point of care</span><div style="display:flex;gap:4px"><span id="r-sep-lactate-yes" onclick="setSepBundle('lactate','yes')" style="cursor:pointer;border-radius:16px;padding:2px 10px;font-size:9px;font-weight:700;border:1px solid #a0b4d0;color:var(--muted)">ใช่</span><span id="r-sep-lactate-no" onclick="setSepBundle('lactate','no')" style="cursor:pointer;border-radius:16px;padding:2px 10px;font-size:9px;font-weight:700;border:1px solid #a0b4d0;color:var(--muted)">ไม่ใช่</span></div></div>
@@ -584,8 +584,13 @@
  </div>
  </div>
  </div>
- <div style="margin-top:20px">
- <button class="btn blue full" id="btn-register" onclick="guardedRegister()" disabled style="opacity:.4;cursor:not-allowed">⏩ ลงทะเบียนรับผู้ป่วย</button>
+ <div class="field" id="r-recorder-wrap" style="margin-top:20px;margin-bottom:0">
+ <label>ผู้รับเคส <span class="req">*</span></label>
+ <select id="r-recorder" onchange="checkRegisterReady()" onfocus="maybeRefreshNurses()"><option value="">— เลือกผู้รับเคส —</option></select>
+ <div id="r-recorder-note" style="font-size:11px;margin-top:6px;color:var(--muted)"></div>
+ </div>
+ <div style="margin-top:16px">
+ <button class="btn blue full" id="btn-register" onclick="guardedRegister()" disabled style="opacity:.4;cursor:not-allowed">ลงทะเบียนรับผู้ป่วย</button>
  </div>
  </div>
  <!-- LIST -->
@@ -610,7 +615,7 @@
  </select>
  </div>
  <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:8px">
- <input type="text" id="list-search" placeholder="🔍 ค้นหา HN, ชื่อ..." oninput="renderList()" onkeydown="if(event.key==='Enter')listSearch()">
+ <input type="text" id="list-search" placeholder="ค้นหา HN, ชื่อ..." oninput="renderList()" onkeydown="if(event.key==='Enter')listSearch()">
  <button onclick="listSearch()" style="background:#0ea5e9;border:none;border-radius:8px;color:#fff;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif;white-space:nowrap">ค้นหา</button>
  <select id="list-status" style="display:none" onchange="renderList()"><option value="">ทุกสถานะ</option></select>
  <select id="list-risk" onchange="renderList()" style="min-width:100px;background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:var(--fs-sm);outline:none;color-scheme:light;font-family:'IBM Plex Sans Thai',sans-serif">
@@ -643,8 +648,8 @@
  
  </div>
  <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
- <button class="btn purple" onclick="exportToSheets()" style="padding:5px 14px;font-size:10px;letter-spacing:0;border-radius:7px">📊 Export Google Sheets</button>
- <button class="btn blue" onclick="viewSheets(event)" style="padding:5px 14px;font-size:10px;letter-spacing:0;border-radius:7px">👁 ดูรายงานเดือนนี้ (Excel)</button>
+ <button class="btn purple" onclick="exportToSheets()" style="padding:5px 14px;font-size:10px;letter-spacing:0;border-radius:7px">Export Google Sheets</button>
+ <button class="btn blue" onclick="viewSheets(event)" style="padding:5px 14px;font-size:10px;letter-spacing:0;border-radius:7px">ดูรายงานเดือนนี้ (Excel)</button>
  </div>
  <div id="dash-content"></div>
  </div>
@@ -652,14 +657,14 @@
 <!-- MODALS -->
 <div class="modal-overlay" id="modal-success" style="display:none" onclick="closeModal('modal-success')">
  <div class="modal-box modal-success" onclick="event.stopPropagation()">
- <div class="modal-icon">✅</div>
+ <div class="modal-icon"></div>
  <div class="modal-msg" id="success-msg" style="color:var(--green)"></div>
  <button class="btn green" onclick="closeModal('modal-success')">ตกลง</button>
  </div>
 </div>
 <div class="modal-overlay" id="modal-error" style="display:none" onclick="closeModal('modal-error')">
  <div class="modal-box modal-error" onclick="event.stopPropagation()">
- <div class="modal-icon">⚠️</div>
+ <div class="modal-icon"></div>
  <div class="modal-msg" id="error-msg" style="color:var(--red)"></div>
  <button class="btn" style="background:#ff1744" onclick="closeModal('modal-error')">ตกลง</button>
  </div>
@@ -687,7 +692,7 @@
 <div class="modal-overlay" id="modal-risk" style="display:none" onclick="closeModal('modal-risk')">
  <div class="modal-box" onclick="event.stopPropagation()" style="max-width:500px">
  <div class="modal-header">
- <span class="modal-title" id="risk-modal-title">⚠️ ความเสี่ยง</span>
+ <span class="modal-title" id="risk-modal-title">ความเสี่ยง</span>
  <button class="modal-close" onclick="closeModal('modal-risk')">×</button>
  </div>
  <div id="risk-modal-body"></div>
@@ -697,7 +702,7 @@
 <div class="modal-overlay" id="modal-proc" style="display:none" onclick="closeModal('modal-proc')">
  <div class="modal-box" onclick="event.stopPropagation()" style="max-width:480px">
  <div class="modal-header">
- <span class="modal-title" id="proc-modal-title">🔧 หัตถการ</span>
+ <span class="modal-title" id="proc-modal-title">หัตถการ</span>
  <button class="modal-close" onclick="closeModal('modal-proc')">×</button>
  </div>
  <div id="proc-modal-body"></div>
@@ -707,7 +712,7 @@
 <div class="modal-overlay" id="modal-aki" style="display:none" onclick="closeModal('modal-aki')">
  <div class="modal-box" onclick="event.stopPropagation()" style="max-width:480px">
  <div class="modal-header">
- <span class="modal-title" id="aki-modal-title">🫘 AKI Staging</span>
+ <span class="modal-title" id="aki-modal-title">AKI Staging</span>
  <button class="modal-close" onclick="closeModal('modal-aki')">×</button>
  </div>
  <div id="aki-modal-body"></div>
@@ -721,7 +726,7 @@
  <button class="modal-close" onclick="closeModal('modal-onfc')">×</button>
  </div>
  <div class="field">
- <label>📅 วันที่ On F/C</label>
+ <label>วันที่ On F/C</label>
  <input type="date" id="onfc-modal-date">
  </div>
  <div class="field">
@@ -741,7 +746,7 @@
  <label>หมายเหตุ</label>
  <input type="text" id="onfc-modal-note" placeholder="หมายเหตุ...">
  </div>
- <button onclick="saveOnFC()" style="width:100%;margin-top:8px;background:#2E7D32;border:none;border-radius:8px;color:#fff;padding:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif">✅ บันทึก On F/C</button>
+ <button onclick="saveOnFC()" style="width:100%;margin-top:8px;background:#2E7D32;border:none;border-radius:8px;color:#fff;padding:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif">บันทึก On F/C</button>
  </div>
 </div>
 <!-- OFF F/C MODAL -->
@@ -752,21 +757,21 @@
  <button class="modal-close" onclick="closeModal('modal-offfc')">×</button>
  </div>
  <div class="field">
- <label>📅 วันที่ Off F/C</label>
+ <label>วันที่ Off F/C</label>
  <input type="date" id="offfc-modal-date">
  </div>
  <div class="field">
  <label>หมายเหตุ</label>
  <input type="text" id="offfc-modal-note" placeholder="หมายเหตุ...">
  </div>
- <button onclick="saveOffFC()" style="width:100%;margin-top:8px;background:#E65100;border:none;border-radius:8px;color:#fff;padding:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif">✅ บันทึก Off F/C</button>
+ <button onclick="saveOffFC()" style="width:100%;margin-top:8px;background:#E65100;border:none;border-radius:8px;color:#fff;padding:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif">บันทึก Off F/C</button>
  </div>
 </div>
 <!-- DISCHARGE MODAL -->
 <div class="modal-overlay" id="modal-discharge" style="display:none" onclick="closeModal('modal-discharge')">
  <div class="modal-box" onclick="event.stopPropagation()" style="max-width:520px;padding:18px 20px">
  <div class="modal-header">
- <span class="modal-title" id="dc-modal-title">🚪 จำหน่ายผู้ป่วย</span>
+ <span class="modal-title" id="dc-modal-title">จำหน่ายผู้ป่วย</span>
  <button class="modal-close" onclick="cancelEditDischarge()">×</button>
  </div>
  <div id="dc-modal-body"></div>
@@ -846,9 +851,9 @@ function setSyncStatus(state) {
   const el = document.getElementById('sync-status');
   if (!el) return;
   if (state === 'ok')      { el.textContent = '☁️ ซิงค์แล้ว'; el.style.color = '#00e676'; }
-  else if (state === 'saving')  { el.textContent = '⏳ กำลังบันทึก...'; el.style.color = '#ffd600'; }
-  else if (state === 'loading') { el.textContent = '⏳ กำลังโหลด...'; el.style.color = '#00d4ff'; }
-  else                     { el.textContent = '⚠️ ซิงค์ไม่ได้'; el.style.color = '#ff1744'; }
+  else if (state === 'saving')  { el.textContent = 'กำลังบันทึก...'; el.style.color = '#ffd600'; }
+  else if (state === 'loading') { el.textContent = 'กำลังโหลด...'; el.style.color = '#00d4ff'; }
+  else                     { el.textContent = 'ซิงค์ไม่ได้'; el.style.color = '#ff1744'; }
 }
 
 // Patients will be loaded async after login
@@ -1166,8 +1171,8 @@ function setSepBundle(k,v){
   const el=document.getElementById('sep-bundle-status');
   if(el){
     if(!allDone){el.textContent='Bundle: กรุณาติ๊กทุกข้อ';el.style.color='var(--muted)';el.style.background='#ffffff';}
-    else if(allYes){el.textContent='✅ Bundle ครบ';el.style.color='#00e676';el.style.background='#003820';}
-    else{const miss=keys.filter(function(k){return sepBundleState[k]==='no';}).length;el.textContent='⚠️ Bundle ไม่ครบ ('+miss+' ข้อ)';el.style.color='#ffd600';el.style.background='#2a2000';}
+    else if(allYes){el.textContent='Bundle ครบ';el.style.color='#00e676';el.style.background='#003820';}
+    else{const miss=keys.filter(function(k){return sepBundleState[k]==='no';}).length;el.textContent='Bundle ไม่ครบ ('+miss+' ข้อ)';el.style.color='#ffd600';el.style.background='#2a2000';}
   }
 }
 function calcNEWS(){
@@ -1277,7 +1282,8 @@ function checkRegisterReady(){
   const diag=document.getElementById('r-diag').value;
   const saps3=Number(document.getElementById('saps3-score').textContent)||0;
   const bedSel=(document.getElementById('r-bed')||{value:''}).value;
-  const ready0=!!(name&&hn&&an&&age&&gender&&right&&patType&&diag&&saps3>0&&_onFCState&&bedSel);
+  const recOk=!recorderRequired()||!!(document.getElementById('r-recorder')||{value:''}).value;
+  const ready0=!!(name&&hn&&an&&age&&gender&&right&&patType&&diag&&saps3>0&&_onFCState&&bedSel&&recOk);
   const ready=ready0||(!window._editAdmitMode&&bedsFull());   // เตียงเต็ม: ให้กดได้เพื่อขึ้นป๊อปอัปแจ้งเตือน
   const btn=document.getElementById('btn-register');
   if(btn){
@@ -1288,6 +1294,112 @@ function checkRegisterReady(){
 }
 document.getElementById('r-date').value=today();
 if(document.getElementById('r-time'))document.getElementById('r-time').value=nowTime();
+
+/* ===== ผู้รับเคส: เลือกจากรายชื่อ "พยาบาล" ในหน้ามอบหมายงาน (Assign) =====
+   ดึงรายชื่อของเดือนที่รับ (ถ้าเดือนนั้นยังไม่ตั้ง ใช้เดือนก่อน) ด้วยรหัสทีมเดียวกับเมนู ward
+   จำรายชื่อล่าสุดไว้ในเครื่อง · ถ้าเน็ตล่มและไม่เคยจำไว้ → ลงทะเบียนได้โดยไม่ระบุ แล้วค่อยมาใส่ทีหลัง */
+var WARD_URL = 'https://script.google.com/macros/s/AKfycbxw60qoCGFEs6vtibn0nGq2uvTOp6yxbH9HIc2BEdNGeBQi-a7-iN_lfdjFWFnoHY9f/exec';
+var WARD_AUTH_KEY = 'rcu_auth_pw';            // ใช้ร่วมกับหน้าเมนู ward (เว็บเดียวกัน)
+var NURSE_CACHE_KEY = 'rcu_reg_nurses_v1';
+var RECORDER_START = '2026-12-01';            // เริ่มนับยอดรับเคส 1 ธ.ค. 2569
+var _nurseList = [], _nurseState = 'loading', _nurseLoadedAt = 0, _nurseSeq = 0;
+function _lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function _lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function _nurseCache(){ try{ var c=JSON.parse(_lsGet(NURSE_CACHE_KEY)||'null'); return c&&Array.isArray(c.list)&&c.list.length?c:null; }catch(e){ return null; } }
+function _parseNurses(text){ var seen={}; return String(text||'').split(',').map(function(x){return x.trim();}).filter(function(x){ if(!x||seen[x])return false; seen[x]=1; return true; }); }
+function _wardKey(y,m){ return 'M'+(y+543)+'-'+String(m).padStart(2,'0'); }
+function _recMonthKeys(){
+  var v=(document.getElementById('r-date')||{}).value||today();
+  var t=String(v).match(/^(\d{4})-(\d{1,2})/), now=new Date();
+  var y=t?+t[1]:now.getFullYear(), m=t?+t[2]:now.getMonth()+1;
+  return [_wardKey(y,m), _wardKey(m===1?y-1:y, m===1?12:m-1)];
+}
+function _fetchJson(url, ms){
+  return Promise.race([
+    fetch(url).then(function(r){ return r.json(); }),
+    new Promise(function(_,rej){ setTimeout(function(){ rej(new Error('timeout')); }, ms||10000); })
+  ]);
+}
+async function _wardUnpack(d){
+  if(d&&typeof d.z==='string'&&d.z.indexOf('gz1:')===0){
+    var bin=atob(d.z.slice(4)), bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    var txt;
+    if(typeof DecompressionStream!=='undefined'){
+      var ds=new DecompressionStream('gzip'), wr=ds.writable.getWriter(); wr.write(bytes); wr.close();
+      txt=await new Response(ds.readable).text();
+    }else{
+      if(!window.pako) await new Promise(function(res,rej){ var sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js'; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); });
+      txt=window.pako.ungzip(bytes,{to:'string'});
+    }
+    return JSON.parse(txt);
+  }
+  return d||{};
+}
+function recorderRequired(){
+  if(window._editAdmitMode) return false;                 // แก้ไขข้อมูลรับ: ไม่บังคับ (คงชื่อเดิมไว้)
+  return _nurseState!=='unavailable';
+}
+function _needsRecorder(p){ return !String(p&&p.admittedBy||'').trim() && String(p&&p.admitDate||'')>=RECORDER_START; }
+function setRecorderValue(name){
+  var sel=document.getElementById('r-recorder'); if(!sel) return;
+  name=String(name||'').trim();
+  if(name && !Array.prototype.some.call(sel.options,function(o){ return o.value===name; })){
+    var o=document.createElement('option'); o.value=name; o.textContent=name; sel.appendChild(o);   // ชื่อเดิมที่ไม่อยู่ในรายชื่อแล้ว ให้คงไว้
+  }
+  sel.value=name;
+  checkRegisterReady();
+}
+function _renderRecorder(){
+  var sel=document.getElementById('r-recorder'); if(!sel) return;
+  var cur=sel.value;
+  sel.innerHTML='<option value="">— เลือกผู้รับเคส —</option>'+_nurseList.map(function(n){ return '<option value="'+_escB(n)+'">'+_escB(n)+'</option>'; }).join('');
+  if(cur) setRecorderValue(cur);
+  var note=document.getElementById('r-recorder-note'); if(!note) return;
+  var pwBox='<div style="display:flex;gap:6px;margin-top:4px"><input type="password" id="r-team-pw" placeholder="รหัสทีม" autocomplete="current-password" style="flex:1;min-width:0;padding:7px 10px" onkeydown="if(event.key===\'Enter\'){event.preventDefault();submitTeamPw();}"><button type="button" class="btn blue" onclick="submitTeamPw()" style="padding:7px 14px;font-size:12px">ตกลง</button></div><div id="r-team-pw-msg" style="color:#c62828;margin-top:4px"></div>';
+  var retry=' <button type="button" onclick="loadNurseList()" style="background:none;border:none;color:var(--blue);font-weight:700;text-decoration:underline;cursor:pointer;padding:0;font-size:11px">ลองใหม่</button>';
+  if(_nurseState==='loading' && !_nurseList.length) note.innerHTML='กำลังโหลดรายชื่อพยาบาล...';
+  else if(_nurseState==='needpw') note.innerHTML='<span style="color:#e65100;font-weight:700">ใส่รหัสทีม (ครั้งแรกครั้งเดียว) เพื่อโหลดรายชื่อพยาบาล</span>'+pwBox;
+  else if(_nurseState==='cache-nopw') note.innerHTML='ใส่รหัสทีมเพื่ออัปเดตรายชื่อพยาบาล'+pwBox;
+  else if(_nurseState==='cache') note.innerHTML='ใช้รายชื่อที่จำไว้ในเครื่อง (โหลดใหม่ไม่ได้)'+retry;
+  else if(_nurseState==='unavailable') note.innerHTML='<span style="color:#e65100;font-weight:700">โหลดรายชื่อไม่ได้ ลงทะเบียนได้เลย แล้วค่อยกลับมาใส่ชื่อผู้รับเคส</span>'+retry;
+  else note.innerHTML='';
+}
+function _setNurses(list,state){ _nurseList=list||[]; _nurseState=state; _renderRecorder(); checkRegisterReady(); }
+async function loadNurseList(){
+  var seq=++_nurseSeq, cache=_nurseCache();
+  if(cache && !_nurseList.length) _setNurses(cache.list,'loading');      // แสดงรายชื่อที่จำไว้ก่อน ระหว่างรอโหลด
+  else if(_nurseState!=='loading'){ _nurseState='loading'; _renderRecorder(); }
+  var pw=_lsGet(WARD_AUTH_KEY);
+  if(!pw){ _setNurses(cache?cache.list:[], cache?'cache-nopw':'needpw'); return; }
+  var keys=_recMonthKeys(), list=null, badPw=false;
+  for(var i=0;i<keys.length;i++){
+    try{
+      var j=await _fetchJson(WARD_URL+'?kind=assign&date='+encodeURIComponent(keys[i])+'&pw='+encodeURIComponent(pw)+'&t='+Date.now(), 10000);
+      if(seq!==_nurseSeq) return;
+      if(!j||!j.ok){ if(/รหัส/.test(String(j&&j.error||''))){ badPw=true; break; } continue; }
+      var d=await _wardUnpack(j.data||{});
+      var l=_parseNurses(d&&d.rosterRN);
+      if(l.length){ list=l; break; }
+    }catch(e){ break; }
+  }
+  if(seq!==_nurseSeq) return;
+  if(list){ _lsSet(NURSE_CACHE_KEY, JSON.stringify({list:list, t:Date.now()})); _nurseLoadedAt=Date.now(); _setNurses(list,'ok'); return; }
+  if(badPw){ _setNurses(cache?cache.list:[], cache?'cache-nopw':'needpw'); return; }
+  _setNurses(cache?cache.list:[], cache?'cache':'unavailable');
+}
+async function submitTeamPw(){
+  var el=document.getElementById('r-team-pw'), pw=(el&&el.value||'').trim(); if(!pw) return;
+  var msg=document.getElementById('r-team-pw-msg'); if(msg){ msg.style.color='var(--muted)'; msg.textContent='กำลังตรวจรหัส...'; }
+  try{
+    var j=await _fetchJson(WARD_URL+'?action=login&pw='+encodeURIComponent(pw)+'&t='+Date.now(), 10000);
+    if(j&&j.ok){ _lsSet(WARD_AUTH_KEY,pw); await loadNurseList(); }
+    else if(msg){ msg.style.color='#c62828'; msg.textContent='รหัสไม่ถูกต้อง'; }
+  }catch(e){ if(msg){ msg.style.color='#c62828'; msg.textContent='เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'; } }
+}
+function maybeRefreshNurses(){ if(_nurseState!=='loading' && Date.now()-_nurseLoadedAt>5*60*1000) loadNurseList(); }
+document.getElementById('r-date').addEventListener('change', function(){ loadNurseList(); });
+setTimeout(loadNurseList, 0);
 function doRegister(){
   // ป้องกัน double-tap
   const _rbtn = document.getElementById('btn-register');
@@ -1306,6 +1418,8 @@ function doRegister(){
   const _occ=bedOccupants(window._editAdmitMode?window._editAdmitId:null);
   if(_occ[bed]){showError('เตียง '+bed+' มี '+_occ[bed].name+' อยู่แล้ว\nเลือกเตียงอื่น หรือย้ายผู้ป่วยเดิมก่อน');refreshRegBedSelect();return;}
   if(!_onFCState){showError('กรุณาเลือก On F/C (ใช่ หรือ ไม่ใช่)');return;}
+  const admittedBy=((document.getElementById('r-recorder')||{value:''}).value||'').trim();
+  if(!admittedBy&&recorderRequired()){showError(_nurseState==='needpw'?'กรุณาใส่รหัสทีมในช่องผู้รับเคส แล้วเลือกชื่อผู้รับเคส':'กรุณาเลือกผู้รับเคส');return;}
   const saps3Check=Number(document.getElementById('saps3-score').textContent)||0;
   if(saps3Check===0){showError('กรุณากรอก SAPS 3 Score ให้ครบถ้วน\n(ต้องได้คะแนน > 0)');return;}
   const akiBaselineCheck=parseFloat(document.getElementById('aki-baseline')?.value);
@@ -1355,6 +1469,7 @@ function doRegister(){
     sourceDept:(document.getElementById('r-source-dept')||{value:''}).value.trim(),
     sourceDeptSpec:(document.getElementById('r-source-dept-spec')||{value:''}).value.trim(),
     fastPass:!!_fastPass,
+    admittedBy:admittedBy,
     bed:bed, bedHistory:[{from:'',to:bed,at:today()+' '+nowTime()}],
     status:'admitted',
     dischargeDate:null,dcType:null,finalDiag:null,finalDiagSpec:null,los:null,summary:'',
@@ -1379,6 +1494,7 @@ function doRegister(){
         source:p.source, sourceDept:p.sourceDept, sourceDeptSpec:p.sourceDeptSpec,
         fastPass:p.fastPass,
       });
+      if(admittedBy) existingP.admittedBy=admittedBy;     // ไม่ลบชื่อเดิมถ้าปล่อยว่าง
       if(String(existingP.bed||'')!==String(bed)){ pushBedHistory(existingP, existingP.bed, bed); existingP.bed=bed; }
       updateCensus();
       saveData();
@@ -1416,7 +1532,7 @@ function doRegister(){
     );
   })();
   ['r-name','r-hn','r-an','r-age','r-diag-spec'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
-  ['r-gender','r-right','r-oxy','r-type','r-diag','r-source'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  ['r-gender','r-right','r-oxy','r-type','r-diag','r-source','r-recorder'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   ['r-source-dept','r-source-dept-spec','r-oxy-spec'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   ['r-source-dept-wrap','r-source-dept-spec-wrap','r-diag-spec-wrap','r-oxy-spec-wrap'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});
   const rdka=document.getElementById('r-dka-section');if(rdka)rdka.style.display='none';
@@ -1453,7 +1569,7 @@ function resetRegisterForm(){
   { const b=document.getElementById('r-bed'); if(b) b.value=''; }
   setTimeout(refreshRegBedSelect,0);
   ['r-name','r-hn','r-an','r-age','r-diag-spec'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
-  ['r-gender','r-right','r-oxy','r-type','r-diag','r-source'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  ['r-gender','r-right','r-oxy','r-type','r-diag','r-source','r-recorder'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   ['r-source-dept','r-source-dept-spec','r-oxy-spec'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   ['r-source-dept-wrap','r-source-dept-spec-wrap','r-diag-spec-wrap','r-oxy-spec-wrap'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});
   const rdka=document.getElementById('r-dka-section');if(rdka)rdka.style.display='none';
@@ -1592,7 +1708,7 @@ async function guardedRegister(){
   if(btn && btn.dataset.checking==='1') return;
   if(window._editAdmitMode){ _runRegister(btn); return; }   // แก้ไขข้อมูล: ไม่จำกัดเตียง ไม่ต้องตรวจเซิร์ฟเวอร์
   const label = btn ? btn.textContent : '';
-  if(btn){ btn.dataset.checking='1'; btn.disabled=true; btn.textContent='⏳ กำลังตรวจจำนวนเตียงจากเซิร์ฟเวอร์...'; }
+  if(btn){ btn.dataset.checking='1'; btn.disabled=true; btn.textContent='กำลังตรวจจำนวนเตียงจากเซิร์ฟเวอร์...'; }
   const latest = await fetchLatestPatients();
   if(btn){ btn.dataset.checking=''; btn.textContent=label; }
   if(!latest){
@@ -1684,10 +1800,10 @@ function _doRenderList(){
       onclick="showDetail(${p.id})"
       onmouseenter="this.style.background='#dbeafe'"
       onmouseleave="this.style.background='${bg}'">
-      <div><span style="color:var(--blue);font-size:var(--fs-sm);font-weight:700;font-family:"IBM Plex Mono",'IBM Plex Mono'">${p.hn}</span>${isAdmit?`<div style="font-size:var(--fs-sm);font-weight:400;line-height:1.3;color:${p.bed?'var(--muted)':'#e65100'}">🛏️ ${p.bed?p.bed:'ยังไม่ระบุ'}</div>`:''}</div>
+      <div><span style="color:var(--blue);font-size:var(--fs-sm);font-weight:700;font-family:"IBM Plex Mono",'IBM Plex Mono'">${p.hn}</span>${isAdmit?`<div style="font-size:var(--fs-sm);font-weight:400;line-height:1.3;color:${p.bed?'var(--muted)':'#e65100'}">${p.bed?'เตียง '+p.bed:'ยังไม่ระบุเตียง'}</div>`:''}</div>
       <div>
         <div style="color:var(--text);font-size:var(--fs-sm);font-weight:600">${p.name}${p.fastPass?'<span class="fp-stamp-sm">FAST PASS</span>':''}</div>
-        <div style="color:var(--muted);font-size:var(--fs-xs);margin-top:1px">${p.diagnosis}</div>
+        <div style="color:var(--muted);font-size:var(--fs-xs);margin-top:1px">${p.diagnosis}</div>${_needsRecorder(p)?'<div style="color:#e65100;font-size:var(--fs-xs);font-weight:700;margin-top:1px">ยังไม่ระบุผู้รับเคส</div>':''}
       </div>
       <div style="text-align:center">
         <div style="color:${losColor};font-size:clamp(16px,2.5vw,22px);font-weight:800;font-family:"IBM Plex Mono",'IBM Plex Mono';line-height:1">${los}</div>
@@ -1711,6 +1827,7 @@ function showDetail(id){
     ['ชื่อ-นามสกุล',p.name],['HN',p.hn],['AN',p.an||'-'],['อายุ',p.age+' ปี'],['เพศ',p.gender],
     ['สิทธิ์',p.right],
     ['วันที่รับ',p.admitDate+(p.admitTime?' เวลา '+p.admitTime:'')],['รับจากแผนก',(p.source||'-')+(p.sourceDept?' — '+p.sourceDept+(p.sourceDeptSpec?' ('+p.sourceDeptSpec+')':''):'')],
+    ['ผู้รับเคส',p.admittedBy?p.admittedBy:(_needsRecorder(p)?'__RED__ยังไม่ระบุ':'-')],
     ['Oxygenation',(p.oxy||'-')+(p.oxySpec?' ('+p.oxySpec+')':(p.oxy==='Ventilator'&&p.onTubeDate?' | On Tube: '+p.onTubeDate:''))],['ประเภทผู้ป่วย',p.patientType],
     ['On F/C','__ONFC__'],
     ['Off F/C','__OFFFC__'],
@@ -1768,19 +1885,19 @@ function showDetail(id){
   <div style="margin-top:10px;border-top:1px solid #a0b4d0;padding-top:10px">
     <div style="display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px">
       <button type="button" class="fp-btn fp-sm ${p.fastPass?'on':''}" onclick="toggleFastPassPatient(${id})">${p.fastPass?'FAST PASS ✓ (กดเพื่อถอด)':'+ ติดตรา FAST PASS'}</button>
-      ${p.status==='admitted'?`<button type="button" class="bed-move-btn" onclick="openBedMove(${id})">🛏️ ${p.bed?'ย้าย/สลับเตียง':'ระบุเตียง'}</button>`:''}
+      ${p.status==='admitted'?`<button type="button" class="bed-move-btn" onclick="openBedMove(${id})">${p.bed?'ย้าย/สลับเตียง':'ระบุเตียง'}</button>`:''}
     </div>
   </div>
   <div style="margin-top:10px;border-top:1px solid #a0b4d0;padding-top:10px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-      <span style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase">⚠️ ความเสี่ยง</span>
+      <span style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase">ความเสี่ยง</span>
       <button onclick="openRiskModal(${id})" style="background:#FFF3E0;border:1px solid #E6510044;border-radius:6px;padding:3px 10px;cursor:pointer;color:#E65100;font-size:11px;font-weight:700;font-family:"IBM Plex Sans Thai",sans-serif">+ เพิ่ม</button>
     </div>
     <div>${riskHistDisplay}</div>
   </div>
   <div style="margin-top:10px;padding-top:6px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-      <span style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase">🔧 หัตถการ</span>
+      <span style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase">หัตถการ</span>
       <button onclick="openProcModal(${id})" style="background:#FFF3E0;border:1px solid #E6510044;border-radius:6px;padding:3px 10px;cursor:pointer;color:#E65100;font-size:11px;font-weight:700;font-family:"IBM Plex Sans Thai",sans-serif">+ เพิ่ม</button>
     </div>
     <div>${procHistDisplay}</div>
@@ -1824,10 +1941,10 @@ function showDetail(id){
     </div>
   </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:nowrap">
-      <span style="color:#00BFFF;font-size:var(--fs-sm);font-weight:700;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap">🫘 AKI Staging (KDIGO)</span>
+      <span style="color:#00BFFF;font-size:var(--fs-sm);font-weight:700;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap">AKI Staging (KDIGO)</span>
       <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
         ${akiStageVal>0?`<span data-aki-badge style="border-radius:20px;padding:3px 12px;font-size:8px;font-weight:800;font-family:"IBM Plex Mono",'IBM Plex Mono';border:1px solid ${stageColors[akiStageVal]};color:${stageColors[akiStageVal]};background:transparent;white-space:nowrap">Stage ${stageLabels[akiStageVal]}</span>`:`<span data-aki-badge style="display:none"></span>`}
-        <button onclick="openAKIModal(${id})" style="background:#FFF3E0;border:1px solid #E6510044;border-radius:6px;padding:3px 10px;cursor:pointer;color:#E65100;font-size:11px;font-weight:700;font-family:"IBM Plex Sans Thai",sans-serif;white-space:nowrap">${akiStageVal>0?'✏️ แก้ไข':'+ เพิ่ม'}</button>
+        <button onclick="openAKIModal(${id})" style="background:#FFF3E0;border:1px solid #E6510044;border-radius:6px;padding:3px 10px;cursor:pointer;color:#E65100;font-size:11px;font-weight:700;font-family:"IBM Plex Sans Thai",sans-serif;white-space:nowrap">${akiStageVal>0?'แก้ไข':'+ เพิ่ม'}</button>
       </div>
     </div>
     ${akiStageVal>0?`
@@ -1836,22 +1953,22 @@ function showDetail(id){
       ${akiCurrent!==''?`<div style="background:#f0f4ff;border-radius:6px;padding:5px 8px"><div style="color:var(--muted)">Current SCr</div><div style="color:var(--text);font-family:"IBM Plex Mono",'IBM Plex Mono'">${akiCurrent} mg/dL</div></div>`:''}
       ${akiKRTVal==='yes'?`<div style="background:#FFEBEE;border:1px solid #ff174433;border-radius:6px;padding:5px 8px"><div style="color:var(--muted)">KRT</div><div style="color:#ff1744;font-weight:700">initiated</div></div>`:''}
     </div>`:''}
-    <div style="color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.5px;margin-bottom:6px">📋 ประวัติ AKI (ล่าสุดก่อน)</div>
+    <div style="color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.5px;margin-bottom:6px">ประวัติ AKI (ล่าสุดก่อน)</div>
     <div data-aki-hist style="max-height:200px;overflow-y:auto;padding-right:2px">${akiHistDisplay}</div>
   </div>`;
 
   const dcBtn = p.status==='admitted' ? `
     <button onclick="closeModal('modal-detail');goDischarge('${p.hn}')" style="width:100%;margin-top:12px;background:#ff1744;border:none;border-radius:8px;color:#fff;padding:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif">
-      🚪 จำหน่ายผู้ป่วย
+      จำหน่ายผู้ป่วย
     </button>
-    <button onclick="editAdmitPatient('${id}')" style="width:100%;margin-top:8px;background:transparent;border:1px solid #00d4ff44;border-radius:8px;color:#00d4ff;padding:6px;font-size:9px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif">✏️ แก้ไข</button>` : '';
+    <button onclick="editAdmitPatient('${id}')" style="width:100%;margin-top:8px;background:transparent;border:1px solid #00d4ff44;border-radius:8px;color:#00d4ff;padding:6px;font-size:9px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif">แก้ไข</button>` : '';
   const delBtn = p.status==='discharged' ? `
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px">
-      <button onclick="editDischargedPatient(${id})" style="background:transparent;border:1px solid #00d4ff44;border-radius:8px;color:#00d4ff;padding:7px 2px;font-size:10px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif">✏️ แก้ไข</button>
+      <button onclick="editDischargedPatient(${id})" style="background:transparent;border:1px solid #00d4ff44;border-radius:8px;color:#00d4ff;padding:7px 2px;font-size:10px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif">แก้ไข</button>
       <button onclick="undoDischarge(${id})" style="background:transparent;border:1px solid #FF6F0044;border-radius:8px;color:#FF6F00;padding:7px 2px;font-size:10px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif">↩ ยกเลิก D/C</button>
-      <button onclick="deletePatient(${id})" style="background:transparent;border:1px solid #ff174444;border-radius:8px;color:#ff1744;padding:7px 2px;font-size:10px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif">🗑 ลบ</button>
+      <button onclick="deletePatient(${id})" style="background:transparent;border:1px solid #ff174444;border-radius:8px;color:#ff1744;padding:7px 2px;font-size:10px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif">ลบ</button>
     </div>` :
-    `<button onclick="deletePatient(${id})" style="width:100%;margin-top:8px;background:transparent;border:1px solid #ff174444;border-radius:8px;color:#ff1744;padding:6px;font-size:9px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif">🗑 ลบรายชื่อผู้ป่วย</button>`;
+    `<button onclick="deletePatient(${id})" style="width:100%;margin-top:8px;background:transparent;border:1px solid #ff174444;border-radius:8px;color:#ff1744;padding:6px;font-size:9px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif">ลบรายชื่อผู้ป่วย</button>`;
 
   const offFCBtn = '';
 
@@ -1923,7 +2040,7 @@ function showDetail(id){
     '</tbody></table>'+riskHtml+offFCBtn+dcBtn+delBtn;
   if(p.status==='admitted'){
     document.getElementById('detail-body').insertAdjacentHTML('afterbegin',
-      '<div class="detail-bed">🛏️ '+(p.bed?'เตียง '+_escB(p.bed):'<span style="color:#e65100">ยังไม่ระบุเตียง</span>')+'</div>');
+      '<div class="detail-bed">'+(p.bed?'เตียง '+_escB(p.bed):'<span style="color:#e65100">ยังไม่ระบุเตียง</span>')+'</div>');
   }
   document.getElementById('modal-detail').style.display='flex';
 }
@@ -1949,7 +2066,7 @@ function openAKIModal(pid){
         <div style="color:var(--muted);font-size:10px;margin-top:2px">Baseline: ${h.baseline||'-'} / Current: ${h.current||'-'} mg/dL</div>
       </div>`;}).join('')
     :'<div style="color:var(--muted);font-size:13px;text-align:center;padding:16px">ยังไม่มีบันทึก</div>';
-  document.getElementById('aki-modal-title').innerHTML='🫘 AKI Staging — '+p.name+' ('+p.hn+')';
+  document.getElementById('aki-modal-title').innerHTML='AKI Staging — '+p.name+' ('+p.hn+')';
   document.getElementById('aki-modal-body').innerHTML=`
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
       <div><div style="color:var(--muted);font-size:9px;font-weight:700;margin-bottom:4px">วันที่บันทึก</div>
@@ -2006,11 +2123,11 @@ function openAKIModal(pid){
         </div>
       </div>
     </div>
-    <div style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.8px;margin-bottom:8px">📋 ประวัติ AKI (เรียงล่าสุดก่อน)</div>
+    <div style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.8px;margin-bottom:8px">ประวัติ AKI (เรียงล่าสุดก่อน)</div>
     <div id="maki-history-${pid}" style="max-height:180px;overflow-y:auto;margin-bottom:14px">${histHtml}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
       <button onclick="closeModal('modal-aki')" style="background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--muted);padding:11px;font-size:13px;font-weight:700;cursor:pointer;font-family:"IBM Plex Sans Thai",sans-serif">ปิด</button>
-      <button onclick="saveModalAKI(${pid})" style="background:#1565C0;border:none;border-radius:8px;color:#fff;padding:11px;font-size:13px;font-weight:700;cursor:pointer;font-family:"IBM Plex Sans Thai",sans-serif">💾 บันทึก</button>
+      <button onclick="saveModalAKI(${pid})" style="background:#1565C0;border:none;border-radius:8px;color:#fff;padding:11px;font-size:13px;font-weight:700;cursor:pointer;font-family:"IBM Plex Sans Thai",sans-serif">บันทึก</button>
     </div>`;
   document.getElementById('modal-aki').style.display='flex';
 }
@@ -2129,21 +2246,21 @@ function selectModalKRT(pid,val,el){
   calcModalAKI(pid);
 }
 const RISK_ITEMS=[
-  {val:'Fall Risk',icon:'⚠️'},
-  {val:'Pressure Injury',icon:'🛏️'},
-  {val:'Infection Control',icon:'🦠'},
-  {val:'Drug Allergy',icon:'💊'},
-  {val:'Bleeding Risk',icon:'🩸'},
-  {val:'Cardiac Risk',icon:'❤️'},
-  {val:'Delirium Risk',icon:'🧠'},
-  {val:'DVT Risk',icon:'💉'},
+  {val:'Fall Risk',icon:''},
+  {val:'Pressure Injury',icon:''},
+  {val:'Infection Control',icon:''},
+  {val:'Drug Allergy',icon:''},
+  {val:'Bleeding Risk',icon:''},
+  {val:'Cardiac Risk',icon:''},
+  {val:'Delirium Risk',icon:''},
+  {val:'DVT Risk',icon:''},
 ];
 function openRiskModal(pid){
   _currentModalPid=pid;
   const p=patients.find(x=>x.id===pid);if(!p)return;
   if(!p.risks)p.risks=[];
   if(!p.riskHistory)p.riskHistory=[];
-  document.getElementById('risk-modal-title').innerHTML='⚠️ ความเสี่ยง — '+p.name+' ('+p.hn+')';
+  document.getElementById('risk-modal-title').innerHTML='ความเสี่ยง — '+p.name+' ('+p.hn+')';
   const riskHistHtml=p.riskHistory.length
     ?p.riskHistory.slice().reverse().map(h=>`
       <div style="background:#f0f4ff;border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin-bottom:6px">
@@ -2181,7 +2298,7 @@ function openRiskModal(pid){
       <textarea id="risk-note-${pid}" placeholder="รายละเอียดเพิ่มเติม..." style="flex:1;background:#f0f4ff;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 12px;font-size:13px;outline:none;font-family:"IBM Plex Sans Thai",sans-serif;resize:vertical;min-height:60px"></textarea>
       <button onclick="saveRiskEntry(${pid})" style="background:#ffd600;border:none;border-radius:8px;color:#000;padding:0 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:"IBM Plex Sans Thai",sans-serif;white-space:nowrap;align-self:flex-end;height:42px">+ บันทึก</button>
     </div>
-    <div style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.8px;margin-bottom:8px">📋 ประวัติทั้งหมด</div>
+    <div style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.8px;margin-bottom:8px">ประวัติทั้งหมด</div>
     <div id="risk-history-${pid}" style="max-height:200px;overflow-y:auto;margin-bottom:14px">${riskHistHtml}</div>
     <button onclick="saveAllRisks(_currentModalPid)" style="width:100%;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--muted);padding:11px;font-size:13px;font-weight:700;cursor:pointer;font-family:"IBM Plex Sans Thai",sans-serif">ปิด</button>`;
   document.getElementById('modal-risk').style.display='flex';
@@ -2242,7 +2359,7 @@ function openProcModal(pid){
   _currentModalPid=pid;
   const p=patients.find(x=>x.id===pid);if(!p)return;
   if(!p.procHistory)p.procHistory=[];
-  document.getElementById('proc-modal-title').innerHTML='🔧 หัตถการ — '+p.name+' ('+p.hn+')';
+  document.getElementById('proc-modal-title').innerHTML='หัตถการ — '+p.name+' ('+p.hn+')';
   document.getElementById('proc-modal-body').innerHTML=`
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
       <div>
@@ -2291,7 +2408,7 @@ function openProcModal(pid){
       <textarea id="proc-note-${pid}" placeholder="หมายเหตุ..." style="flex:1;background:#f0f4ff;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px 12px;font-size:13px;outline:none;font-family:"IBM Plex Sans Thai",sans-serif;resize:vertical;min-height:55px"></textarea>
       <button onclick="saveProc(${pid})" style="background:#00d4ff;border:none;border-radius:8px;color:#000;padding:0 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:"IBM Plex Sans Thai",sans-serif;white-space:nowrap;align-self:flex-end;height:42px">+ บันทึก</button>
     </div>
-    <div style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.8px;margin-bottom:6px">📋 ประวัติหัตถการ (เรียงแรก → ล่าสุด)</div>
+    <div style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.8px;margin-bottom:6px">ประวัติหัตถการ (เรียงแรก → ล่าสุด)</div>
     <div id="proc-history-${pid}" style="max-height:200px;overflow-y:auto;margin-bottom:14px">
       ${procHistHtml(p.procHistory)}
     </div>
@@ -2365,6 +2482,7 @@ function editAdmitPatient(id){
   setVal('r-date', p.admitDate);
   setVal('r-time', p.admitTime);
   refreshRegBedSelect(); setVal('r-bed', p.bed);
+  setRecorderValue(p.admittedBy||'');
   setVal('r-diag', p.diagnosis);
   setVal('r-diag-spec', p.diagSpec);
   setVal('r-type', p.patientType);
@@ -2442,7 +2560,7 @@ function editDischargedPatient(id){
         if(f('mdc-offtube')&&ep.offTubeDate)f('mdc-offtube').value=ep.offTubeDate;
         if(f('mdc-trach')&&ep.trachDate)f('mdc-trach').value=ep.trachDate;
         if(ep.qi)Object.keys(ep.qi).forEach(function(k){if(ep.qi[k])setMQI(k,ep.qi[k]);});
-        document.getElementById('dc-modal-title').innerHTML='✏️ แก้ไขจำหน่าย — '+ep.name+' ('+ep.hn+')';
+        document.getElementById('dc-modal-title').innerHTML='แก้ไขจำหน่าย — '+ep.name+' ('+ep.hn+')';
         autoMQI_AKI();
         updateModalLOS();
       },300);
@@ -2463,7 +2581,7 @@ function openBedMove(id){
     opts+='<option value="'+b+'"'+(cur?' disabled':'')+'>เตียง '+b+' — '+(cur?'ปัจจุบัน':o?_escB(o.name):'ว่าง')+'</option>';
   }
   ov.innerHTML='<div style="background:#fff;border-radius:12px;padding:16px;max-width:340px;width:100%;font-family:inherit;color:#1c2333">'
-    +'<div style="font-weight:800;font-size:15px;margin-bottom:4px">🛏️ '+(p.bed?'ย้าย/สลับเตียง':'ระบุเตียง')+'</div>'
+    +'<div style="font-weight:800;font-size:15px;margin-bottom:4px">'+(p.bed?'ย้าย/สลับเตียง':'ระบุเตียง')+'</div>'
     +'<div style="font-size:13px;color:#555;margin-bottom:10px">'+_escB(p.name)+(p.bed?' (ตอนนี้เตียง '+_escB(p.bed)+')':'')+'</div>'
     +'<select id="bedmove-sel" style="width:100%;padding:9px;border-radius:8px;border:1px solid #c3ccdd;font-family:inherit;font-size:14px">'+opts+'</select>'
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">'
@@ -2499,7 +2617,7 @@ function undoDischarge(id){
   if(!p) return;
   // คืนสถานะ admitted
   p.status = 'admitted';
-  if(p.bed && bedOccupants(p.id)[p.bed]){ pushBedHistory(p, p.bed, ''); p.bed=''; setTimeout(()=>showError('เตียงเดิมมีผู้ป่วยอื่นแล้ว กรุณาระบุเตียงใหม่ (กดปุ่ม 🛏️ ระบุเตียง)'),300); }
+  if(p.bed && bedOccupants(p.id)[p.bed]){ pushBedHistory(p, p.bed, ''); p.bed=''; setTimeout(()=>showError('เตียงเดิมมีผู้ป่วยอื่นแล้ว กรุณาระบุเตียงใหม่ (กดปุ่ม ระบุเตียง)'),300); }
   // ล้างข้อมูล D/C ทั้งหมด
   p.dcDate = '';
   p.dischargeDate = null; p.dischargeTime = '';
@@ -2575,7 +2693,7 @@ function openDischargeModal(hn){
   dcTargetId=p.id;
   dcProcList=[];
   Object.keys(qiState).forEach(k=>{qiState[k]=null;});
-  document.getElementById('dc-modal-title').innerHTML='🚪 จำหน่าย — '+p.name+' ('+p.hn+')';
+  document.getElementById('dc-modal-title').innerHTML='จำหน่าย — '+p.name+' ('+p.hn+')';
   document.getElementById('dc-modal-body').innerHTML=`
     <div style="background:#f0f4ff;border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px">
       <div style="color:var(--text);font-weight:600">${p.name} · HN: ${p.hn}</div>
@@ -2747,11 +2865,11 @@ function openDischargeModal(hn){
       <div class="field span2" id="mdc-diag-spec-wrap" style="display:none"><label>ระบุ Final Diagnosis</label><input type="text" id="mdc-diag-spec" placeholder="ระบุ..."></div>
       <!-- Off Tube / Trach — ย้ายขึ้นมาหลัง Final Dx เพื่อให้คำนวณได้ -->
       <div class="field">
-        <label style="font-size:10px">📅 Off Tube วันที่</label>
+        <label style="font-size:10px">Off Tube วันที่</label>
         <input type="date" id="mdc-offtube" oninput="autoMQI_AKI();autoCalcWeanSuccess()" style="background:#f0f4ff;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:7px 9px;width:100%;font-size:10px;outline:none;color-scheme:light">
       </div>
       <div class="field">
-        <label style="font-size:10px">📅 Tracheostomy วันที่</label>
+        <label style="font-size:10px">Tracheostomy วันที่</label>
         <input type="date" id="mdc-trach" oninput="autoMQI_AKI();autoCalcWeanSuccess()" style="background:#f0f4ff;border:1px solid var(--border);border-radius:8px;color:var(--text);padding:7px 9px;width:100%;font-size:10px;outline:none;color-scheme:light">
       </div>
     </div>
@@ -2866,7 +2984,7 @@ function openDischargeModal(hn){
         </div>
       </div>
       <div style="border-top:1px solid #ff174422;padding-top:8px">
-        <div style="color:#ff9100;font-size:9px;font-weight:700;margin-bottom:6px">🧬 Sepsis Bundle of Care</div>
+        <div style="color:#ff9100;font-size:9px;font-weight:700;margin-bottom:6px">Sepsis Bundle of Care</div>
         <div id="dc-bundle-rows" style="display:flex;flex-direction:column;gap:2px"></div>
         <div id="dc-bundle-status" style="margin-top:6px;border-radius:6px;padding:5px 8px;text-align:center;font-size:10px;font-weight:700;background:#ffffff;color:var(--muted)">Bundle: กรุณาติ๊กทุกข้อ</div>
       </div>
@@ -2874,7 +2992,7 @@ function openDischargeModal(hn){
 
     <div class="field"><label>สรุปการรักษา</label><textarea id="mdc-summary" placeholder="สรุปการรักษา..." style="min-height:60px"></textarea></div>
     <div id="mdc-los" style="background:var(--green-bg);border:1px solid #00e67644;border-radius:8px;padding:8px;margin-bottom:10px;font-size:14px;color:var(--green);font-weight:700;text-align:center">วันนอน (LOS): —</div>
-    <button onclick="doDischargeModal()" style="width:100%;background:#ff1744;border:none;border-radius:8px;color:#fff;padding:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:"IBM Plex Sans Thai",sans-serif">🚪 บันทึกการจำหน่าย</button>
+    <button onclick="doDischargeModal()" style="width:100%;background:#ff1744;border:none;border-radius:8px;color:#fff;padding:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:"IBM Plex Sans Thai",sans-serif">บันทึกการจำหน่าย</button>
   `;
   document.getElementById('modal-discharge').style.display='flex';
   setTimeout(()=>{
@@ -2969,7 +3087,7 @@ function autoCalcWeanSuccess(){
     const diffDays = Math.round((off - on) / (1000*60*60*24));
     const isSuccess = diffDays <= 7 && !trachDate;
     setMQI('wean_success', isSuccess ? 'yes' : 'no');
-    if(autoEl) autoEl.textContent = isSuccess ? '✅ อัตโนมัติ ('+diffDays+' วัน)' : '❌ อัตโนมัติ ('+diffDays+' วัน'+(trachDate?' มี Trach':'')+')'
+    if(autoEl) autoEl.textContent = isSuccess ? '✓ อัตโนมัติ ('+diffDays+' วัน)' : '✗ อัตโนมัติ ('+diffDays+' วัน'+(trachDate?' มี Trach':'')+')'
     if(manualEl) manualEl.style.opacity = '0.4';
   } else {
     // ไม่มีวันที่ → ติ๊กเอง
@@ -2993,7 +3111,7 @@ function autoMQI_AKI(){
   const currentAkiQI=qiState['aki'];
   if(akiEl){
     if(stage>=2&&!currentAkiQI){
-      akiEl.innerHTML='⚠️ <span style="color:#E65100;font-weight:700">AKI Stage '+stage+' (จากข้อมูลที่ลงไว้) — กรุณาติ๊กด้านบน</span>';
+      akiEl.innerHTML='<span style="color:#E65100;font-weight:700">AKI Stage '+stage+' (จากข้อมูลที่ลงไว้) — กรุณาติ๊กด้านบน</span>';
     } else if(stage>0){
       akiEl.innerHTML='<span style="color:var(--muted)">AKI Stage '+stage+' (จากข้อมูลที่ลงไว้)</span>';
     } else {
@@ -3010,10 +3128,10 @@ function autoMQI_AKI(){
   const sepsisAutoEl=document.getElementById('mqi-sepsis-auto');
   if(sepsisAutoEl){
     if(newInWard){
-      sepsisAutoEl.textContent='✅ Final Dx = Sepsis/Septic Shock — นับเป็นรายใหม่ในวอร์ด';
+      sepsisAutoEl.textContent='Final Dx = Sepsis/Septic Shock — นับเป็นรายใหม่ในวอร์ด';
       sepsisAutoEl.style.color='#00e676';
     } else if(finalIsSepsis&&isTransfer&&admitIsSepsis){
-      sepsisAutoEl.textContent='ℹ️ รับย้าย + Admit Dx เป็น Sepsis — ไม่นับรายใหม่';
+      sepsisAutoEl.textContent='รับย้าย + Admit Dx เป็น Sepsis — ไม่นับรายใหม่';
       sepsisAutoEl.style.color='#8fa3bf';
     } else {
       sepsisAutoEl.textContent='';
@@ -3047,9 +3165,9 @@ function autoMQI_AKI(){
   akiEl=document.getElementById('mqi-aki-auto');
   if(akiEl){
     if(akiStage>=2&&!qiState['aki']){
-      akiEl.innerHTML='⚠️ <span style="color:#E65100;font-weight:700">AKI Stage '+akiStage+' (จากข้อมูลที่ลงไว้) — กรุณาติ๊กด้านบน</span>';
+      akiEl.innerHTML='<span style="color:#E65100;font-weight:700">AKI Stage '+akiStage+' (จากข้อมูลที่ลงไว้) — กรุณาติ๊กด้านบน</span>';
     } else if(akiStage>0){
-      akiEl.innerHTML='<span style="color:var(--muted)">AKI Stage '+akiStage+' (จากข้อมูลที่ลงไว้)'+(p.akiAfter6h!==undefined?' | '+(p.akiAfter6h?'✅ หลัง 6 ชม.':'⏳ ยังไม่ครบ 6 ชม.'):'')+'</span>';
+      akiEl.innerHTML='<span style="color:var(--muted)">AKI Stage '+akiStage+' (จากข้อมูลที่ลงไว้)'+(p.akiAfter6h!==undefined?' | '+(p.akiAfter6h?'หลัง 6 ชม.':'ยังไม่ครบ 6 ชม.'):'')+'</span>';
     } else {
       akiEl.innerHTML='<span style="color:var(--muted)">ไม่มีข้อมูล AKI</span>';
     }
@@ -3076,7 +3194,7 @@ function toggleMdcFinalDiag(){
       const infoEl=document.getElementById('mdc-news-admit-info');
       if(infoEl){
         infoEl.style.display='block';
-        infoEl.innerHTML='ℹ️ ใช้ NEWS Score จากแรกรับ: <b>'+window._dcNewsScore+'</b> ('+( window._dcNewsScore>=7?'🔴 สูง':window._dcNewsScore>=5?'🟡 ปานกลาง':'🟢 ต่ำ')+')';
+        infoEl.innerHTML='ใช้ NEWS Score จากแรกรับ: <b>'+window._dcNewsScore+'</b> ('+( window._dcNewsScore>=7?'🔴 สูง':window._dcNewsScore>=5?'🟡 ปานกลาง':'🟢 ต่ำ')+')';
       }
     } else {
       // Final=Sepsis แต่ Admit ไม่ใช่ → เกิดใหม่ในวอร์ด ต้องกรอก NEWS
@@ -3118,8 +3236,8 @@ function setDcBundle(k,v){
   const el=document.getElementById('dc-bundle-status');
   if(el){
     if(!allDone){el.textContent='Bundle: กรุณาติ๊กทุกข้อ';el.style.color='var(--muted)';el.style.background='#ffffff';}
-    else if(allYes){el.textContent='✅ Bundle ครบ';el.style.color='#00e676';el.style.background='#003820';}
-    else{const miss=keys.filter(k=>dcBundleState[k]==='no').length;el.textContent='⚠️ Bundle ไม่ครบ ('+miss+' ข้อ)';el.style.color='#ffd600';el.style.background='#2a2000';}
+    else if(allYes){el.textContent='Bundle ครบ';el.style.color='#00e676';el.style.background='#003820';}
+    else{const miss=keys.filter(k=>dcBundleState[k]==='no').length;el.textContent='Bundle ไม่ครบ ('+miss+' ข้อ)';el.style.color='#ffd600';el.style.background='#2a2000';}
   }
 }
 
@@ -3232,7 +3350,7 @@ function autoAKIFromAdmit(){
   if(noEl)noEl.onclick=()=>setQI('aki','no');
   if(el){
     if(stage>=2){
-      el.textContent='⚠️ AKI Stage '+stage;
+      el.textContent='AKI Stage '+stage;
       el.style.color='#ffd600';
     } else if(stage>0){
       el.textContent='AKI Stage '+stage;
@@ -3314,6 +3432,7 @@ function renderDash(){
   const critical=patients.filter(p=>p.status==='admitted'&&['5','4a','4b'].includes(p.patientType)).length;
   const refers=_s.refers, transfers=_s.transfers, nrC=_s.nrC, cprC=_s.cprC, refusedC=_s.refusedC;
   const weanOk=_s.weanOk, weanFail=_s.weanFail, totalLOS=_s.totalLOS, days=_pl.days;
+  const occPartial=_s.occDays>0&&_s.occDays<days;   // เดือนที่ยังไม่จบ → คิดถึงวันนี้
   const mortality=_s.mortality, occupancy=_s.occupancy, erAdmits=_s.erAdmits, wardAdmits=_s.wardAdmits;
   const avgER=_s.avgER, avgTrans=_s.avgTrans, prevAdmitted=_s.prevAdmitted;
   const topDiag=_pl.topDiag;
@@ -3321,12 +3440,12 @@ function renderDash(){
   const topDeath=_pl.topDeath;
 
   const kpiCards=[
-    {icon:'🏥',val:census,lbl:'Census (คงอยู่)',color:'#00d4ff'},
-    {icon:'⏩',val:admitted,lbl:'รับใหม่เดือนนี้',color:'#00e676'},
-    {icon:'🚪',val:discharged,lbl:'จำหน่าย',color:'#94a3b8'},
-    {icon:'🚨',val:critical,lbl:'วิกฤต (Type 4-5)',color:'#ff1744'},
-    {icon:'💔',val:deaths,lbl:'เสียชีวิต',color:'#f87171'},
-    {icon:'🔀',val:refers,lbl:'Refer',color:'#ffd600'},
+    {icon:'',val:census,lbl:'Census (คงอยู่)',color:'#00d4ff'},
+    {icon:'',val:admitted,lbl:'รับใหม่เดือนนี้',color:'#00e676'},
+    {icon:'',val:discharged,lbl:'จำหน่าย',color:'#94a3b8'},
+    {icon:'',val:critical,lbl:'วิกฤต (Type 4-5)',color:'#ff1744'},
+    {icon:'',val:deaths,lbl:'เสียชีวิต',color:'#f87171'},
+    {icon:'',val:refers,lbl:'Refer',color:'#ffd600'},
   ];
 
   const qiVsOk=monthPts.filter(p=>p.qi?.vs==='yes').length;
@@ -3345,7 +3464,7 @@ function renderDash(){
     ['เสียชีวิต',deaths+' ราย'],['NR',nrC+' ราย'],
     ['CPR',cprC+' ราย'],['Wean off tube สำเร็จ',weanOk+' ราย'],
     ['Wean off tube ไม่สำเร็จ',weanFail+' ราย'],
-    ['รวมวันนอนทั้งหมด',totalLOS+' วัน'],['จำนวนผู้ป่วยทั้งหมด',admitted+' ราย'],
+    ['รวมวันนอนทั้งหมด',totalLOS+' วัน'+(occPartial?' (ถึงวันนี้)':'')],['จำนวนผู้ป่วยทั้งหมด',admitted+' ราย'],
   ];
 
   const qiSummary=[
@@ -3367,7 +3486,7 @@ function renderDash(){
     </div>
 
     <div class="panel">
-      <div class="section-title">📊 สรุปรายเดือน — ${MONTHS[m-1]} ${y}</div>
+      <div class="section-title">สรุปรายเดือน — ${MONTHS[m-1]} ${y}</div>
       <div class="month-grid">
         ${monthly.map(([k,v])=>`<div class="month-row"><span>${k}</span><span>${v}</span></div>`).join('')}
       </div>
@@ -3378,7 +3497,7 @@ function renderDash(){
         </div>
         <div class="kpi-box" style="background:#0d1a2a;border-color:#00d4ff33">
           <div class="knum" style="color:#00d4ff">${occupancy}%</div>
-          <div class="klbl" style="color:#ffffff">อัตราครองเตียง (8 เตียง)</div>
+          <div class="klbl" style="color:#ffffff">อัตราครองเตียง (8 เตียง)${occPartial?`<br><span style="font-size:10px;opacity:.85">คิดถึงวันที่ ${_s.occDays}</span>`:''}</div>
         </div>
         <div class="kpi-box" style="background:#2a2000;border-color:#ffd60033">
           <div class="knum" style="color:#ffd600">${avgTrans}</div>
@@ -3392,7 +3511,7 @@ function renderDash(){
     </div>
 
     <div class="panel" style="margin-top:0">
-      <div class="section-title" style="color:#d500f9">📋 Quality Indicators รายเดือน</div>
+      <div class="section-title" style="color:#d500f9">Quality Indicators รายเดือน</div>
       <div class="month-grid">
         ${qiSummary.map(([k,v])=>`<div class="month-row"><span>${k}</span><span>${v}</span></div>`).join('')}
       </div>
@@ -3400,7 +3519,7 @@ function renderDash(){
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
       <div class="panel">
-        <div class="section-title" style="color:#0D47A1">🏆 Top 5 Diagnosis</div>
+        <div class="section-title" style="color:#0D47A1">Top 5 Diagnosis</div>
         ${topDiag.length===0?'<div style="color:var(--muted);font-size:13px">ไม่มีข้อมูล</div>':
           topDiag.map(([d,c],i)=>{
             const gradients=[
@@ -3422,7 +3541,7 @@ function renderDash(){
         }
       </div>
       <div class="panel">
-        <div class="section-title" style="color:#ff1744">💔 5 อันดับโรคเสียชีวิต</div>
+        <div class="section-title" style="color:#ff1744">5 อันดับโรคเสียชีวิต</div>
         ${topDeath.length===0?'<div style="color:var(--muted);font-size:13px">ไม่มีข้อมูล</div>':
           topDeath.map(([d,c],i)=>`<div class="bar-row">
             <span class="bar-rank" style="color:#ff1744">${i+1}</span>
@@ -3455,6 +3574,34 @@ function renderDash(){
   const ml=document.getElementById('list-month');
   if(ml)ml.value=now.getMonth()+1;
 })();
+
+// ─── วันนอนรวม (patient-days) ของเดือน — ใช้คิดอัตราครองเตียง ─────────
+function _dayNum(s){
+  if(!s)return null;
+  var t=String(s).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(t)return Date.UTC(+t[1],+t[2]-1,+t[3])/86400000;
+  var d=new Date(s); if(isNaN(d))return null;
+  return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
+}
+function monthBedDays(y,m){
+  var mStart=Date.UTC(y,m-1,1)/86400000, mEndEx=Date.UTC(y,m,1)/86400000;
+  var todayN=_dayNum(today());
+  var occEndEx=Math.min(mEndEx,todayN+1);            // เดือนปัจจุบัน: ถึงวันนี้ (รวมวันนี้)
+  var occDays=Math.max(0,occEndEx-mStart);           // จำนวนวันที่ใช้เป็นตัวหาร
+  var bedDays=0;
+  patients.forEach(function(p){
+    var a=_dayNum(p.admitDate); if(a==null)return;
+    var e;
+    if(p.status==='admitted') e=todayN+1;            // ยังนอนอยู่ → นับถึงวันนี้
+    else{
+      var d=_dayNum(p.dischargeDate); if(d==null)return;
+      e=(d<=a)?a+1:d;                                // รับ-จำหน่ายวันเดียวกัน = 1 วัน
+    }
+    var s0=Math.max(a,mStart), e0=Math.min(e,occEndEx);
+    if(e0>s0) bedDays+=e0-s0;
+  });
+  return {bedDays:bedDays, occDays:occDays, partial:occDays>0&&occDays<(mEndEx-mStart)};
+}
 
 // ─── ฟังก์ชันสร้าง sheet ข้อมูลรายเดือน ─────────────────
 function buildMonthPayload(y,m){
@@ -3489,11 +3636,15 @@ function buildMonthPayload(y,m){
   var refusedC=monthPts.filter(function(p){return p.refused;}).length;
   var weanOk=monthPts.filter(function(p){return(p.qi&&p.qi.wean_success==='yes')||p.weanSuccess;}).length;
   var weanFail=monthPts.filter(function(p){return(p.trachDate&&p.trachDate!=='')||p.weanFail;}).length;
-  var totalLOS=censusPts.reduce(function(s,p){return s+(p.los||0);},0);
+  // ── วันนอนรวมแบบมาตรฐาน: นับวันนอนของแต่ละคนเฉพาะวันที่อยู่ในเดือนนี้ ──
+  //    วันนอน = วันจำหน่าย − วันรับ (รับ-จำหน่ายวันเดียวกันนับ 1 วัน)
+  //    คนที่ยังนอนอยู่ นับถึงวันนี้ (รวมวันนี้) · เดือนที่ยังไม่จบ คิดถึงวันนี้ · เดือนในอนาคต = 0
+  var _occ=monthBedDays(y,m);
+  var totalLOS=_occ.bedDays, occDays=_occ.occDays;
   var erAdmits=monthPts.filter(function(p){return p.source==='ER';}).length;
   var wardAdmits=monthPts.filter(function(p){return p.source&&p.source!=='ER';}).length;
   var mortality=admitted>0?parseFloat((deaths*100/admitted).toFixed(1)):0;
-  var occupancy=parseFloat(((totalLOS*100)/(8*days)).toFixed(1));
+  var occupancy=occDays>0?parseFloat(((totalLOS*100)/(MAX_BEDS*occDays)).toFixed(1)):0;
   var avgER=parseFloat((erAdmits/days).toFixed(2));
   var avgTrans=parseFloat((admitted/days).toFixed(2));
   var dc={};monthPts.forEach(function(p){var d=diagLabel(p.diagnosis,p.diagSpec);dc[d]=(dc[d]||0)+1;});
@@ -3542,7 +3693,7 @@ function buildMonthPayload(y,m){
     ptRows.push([i+1,p.name+(isCarried?' ★ยกมา':''),p.hn,p.an||'',Number(p.age)||p.age,p.gender,p.right,(p.source||'')+(p.sourceDept?' - '+p.sourceDept:'')+(p.fastPass?((p.source||p.sourceDept)?' · ':'')+'FAST PASS':''),p.patientType,diagLabel(p.diagnosis,p.diagSpec),p.saps3||'',p.newsScore||'',p.akiStage>0?'Stage '+p.akiStage:'',p.akiBaseline||'',p.akiCurrent||'',p.akiKRT==='yes'?'KRT':'',p.admitDate,p.admitTime||'',(p.oxy||'')+(p.oxySpec?' ('+p.oxySpec+')':''),p.onTubeDate||'',p.offTubeDate||'',p.trachDate||'',risks,procs,_fcCols[0],_fcCols[1],_fcCols[2],_fcCols[3],_fcCols[4],_fcCols[5],p.status==='admitted'?'Admit':'D/C',p.dischargeDate||'',p.dischargeTime||'',p.dcType||'',dcDest,diagLabel(p.finalDiag||'',p.finalDiagSpec),losVal,p.summary||'',yn(qi.vs),yn(qi.sepsis),yn(qi.aki),yn(qi.shock),yn(qi.readmit),yn(qi.tube),yn(qi.wean_protocol),yn(qi.wean_success),yn(qi.retube_24),yn(qi.retube_72),yn(qi.cpr),yn(qi.cpr_rosc),yn(qi.cpr_survive24),yn(qi.cpr_unplanned),yn(qi.nr),pIsDKA?yn(qi.dka_bs):'N/A',pIsDKA?yn(qi.dka_k):'N/A',pIsDKA?yn(qi.dka_arr):'N/A']);
   });
   return {monthName,yearTH,month:m,year:y,days,startDate,
-    stats:{prevAdmitted,admitted,census,discharged,refers,transfers,deaths,nrC,cprC,refusedC,weanOk,weanFail,totalLOS,erAdmits,wardAdmits,mortality,occupancy,avgTrans,avgER},
+    stats:{prevAdmitted,admitted,census,discharged,refers,transfers,deaths,nrC,cprC,refusedC,weanOk,weanFail,totalLOS,erAdmits,wardAdmits,mortality,occupancy,occDays,avgTrans,avgER},
     topDiag,topDeath,
     qi:{sepsisN,sepsisNoAKI,sepsisShock,dkaN,dkaNoBs,dkaNoK,dkaHypo,dkaArr,transferPts,returnICU,ventPts,tubeYes,weanProto,weanOkN,retube24,retube72,saps5160,saps5160dead,saps6170,saps6170surv,vsStableN,cprPts,roscN,surv24N,unplanCPR,pctSepsisNoAKI:pct(sepsisNoAKI,sepsisN),pctSepsisShock:pct(sepsisShock,sepsisN),pctDkaNoBs:pct(dkaNoBs,dkaN),pctDkaNoK:pct(dkaNoK,dkaN),pctDkaArr:pct(dkaArr,dkaHypo),pctReturnICU:pct(returnICU,transferPts),pctOffTube7:pct(tubeYes,ventPts),pctSaps5160dead:pct(saps5160dead,saps5160),pctSaps6170surv:pct(saps6170surv,saps6170),pctVsStable:pct(vsStableN,admitted),pctROSC:pct(roscN,cprPts),pctSurv24:pct(surv24N,cprPts),pctUnplan:pct(unplanCPR,cprPts)},
     ptRows};
@@ -3562,7 +3713,7 @@ function viewSheets(ev){
   });
   if(!hasData){ showError('ไม่มีข้อมูลผู้ป่วยในเดือน ' + monthLabel); return; }
   const label = btn ? btn.textContent : '';
-  if(btn){ btn.disabled = true; btn.textContent = '⏳ กำลังสร้างไฟล์...'; }
+  if(btn){ btn.disabled = true; btn.textContent = 'กำลังสร้างไฟล์...'; }
   _checkXLSX(function(){
     try{
       const wb = XLSX.utils.book_new();
@@ -3616,7 +3767,7 @@ async function exportToSheets(){
 
   const btn = event.target;
   btn.disabled = true;
-  btn.textContent = '⏳ กำลัง Export ' + monthLabel + '...';
+  btn.textContent = 'กำลัง Export ' + monthLabel + '...';
 
   let lastUrl = '';
   let success = 0;
@@ -3634,12 +3785,12 @@ async function exportToSheets(){
   }
 
   if(success > 0){
-    btn.textContent = '✅ Export ' + monthLabel + ' สำเร็จ!';
+    btn.textContent = 'Export ' + monthLabel + ' สำเร็จ!';
     if(lastUrl) window.open(lastUrl, '_blank');
-    setTimeout(() => { btn.disabled=false; btn.textContent='📊 Export Google Sheets'; }, 4000);
+    setTimeout(() => { btn.disabled=false; btn.textContent='Export Google Sheets'; }, 4000);
   } else {
     showError('Export ' + monthLabel + ' ไม่สำเร็จ');
-    btn.disabled=false; btn.textContent='📊 Export Google Sheets';
+    btn.disabled=false; btn.textContent='Export Google Sheets';
   }
 }
 
@@ -3749,7 +3900,7 @@ function addMonthSheet(wb,payload){
 
   // ══ TITLE ══════════════════════════════════════════════════
   var rT0=push(Array(NC).fill(''),34);
-  titleRow(rT0,'🏥  RCU1 — Respiratory Care Unit  |  รายงานสถิติประจำเดือน',C.white,C.navy,14,NC,34);
+  titleRow(rT0,'RCU1 — Respiratory Care Unit  |  รายงานสถิติประจำเดือน',C.white,C.navy,14,NC,34);
   var rT1=push(Array(NC).fill(''),22);
   titleRow(rT1,'เดือน : '+mn+'   ปีพ.ศ. : '+yearTH,C.white,C.navyBlue,11,NC,22);
   blank(5);
@@ -3757,7 +3908,7 @@ function addMonthSheet(wb,payload){
   // ══════════════════════════════════════════════════════════
   // SECTION 1: รายชื่อผู้ป่วย Census
   // ══════════════════════════════════════════════════════════
-  secHdr('📋  ส่วนที่ 1 : รายชื่อผู้ป่วย Census  (★ = ยอดยกมา)',C.blue,NC);
+  secHdr('ส่วนที่ 1 : รายชื่อผู้ป่วย Census  (★ = ยอดยกมา)',C.blue,NC);
 
   var ptH=[
     'ลำดับ','ชื่อ-นามสกุล','HN','AN','อายุ','เพศ','สิทธิ์','รับจาก',
@@ -3801,7 +3952,7 @@ function addMonthSheet(wb,payload){
   // SECTION 2: สถิติประจำเดือน (5 cols, label 0-3, value col 4)
   // ══════════════════════════════════════════════════════════
   var SC=5;
-  secHdr('📊  ส่วนที่ 2 : สถิติผู้ป่วยประจำเดือน',C.blue,SC);
+  secHdr('ส่วนที่ 2 : สถิติผู้ป่วยประจำเดือน',C.blue,SC);
   var rSH=push(['รายการ','','','','จำนวน'],22); mr(rSH,0,3);
   sc(rSH,0,'รายการ',CS(C.white,C.navyBlue,true,10,'center'));
   sc(rSH,4,'จำนวน',CS(C.white,C.navyBlue,true,11,'center'));
@@ -3832,7 +3983,7 @@ function addMonthSheet(wb,payload){
   statRows.forEach(function(row,i){ statRow(row[0],row[1],i); });
 
   blank(5);
-  secHdr('📈  ส่วนที่ 2b : อัตราคำนวณ',C.blue,SC);
+  secHdr('ส่วนที่ 2b : อัตราคำนวณ',C.blue,SC);
 
   function rateRow(lbl,val,bg,vfg){
     var r=push(['','','','',''],22); mr(r,0,3);
@@ -3843,7 +3994,7 @@ function addMonthSheet(wb,payload){
   rateRow('รับใหม่จาก ER (ราย)',s.erAdmits||0,C.bgYellow,C.numBlue);
   rateRow('รับย้ายจาก ward อื่น (ราย)',s.wardAdmits||0,C.bgYellow,C.numBlue);
   rateRow('อัตราตายรายเดือน (%)',s.deaths&&s.admitted?parseFloat((s.deaths*100/s.admitted).toFixed(1)):'-');
-  rateRow('อัตราครองเตียง (%)',s.totalLOS&&days?parseFloat((s.totalLOS*100/(8*days)).toFixed(1)):'-');
+  rateRow('อัตราครองเตียง (%)'+(s.occDays>0&&s.occDays<days?' — คิดถึงวันที่ '+s.occDays:''),s.occDays>0?s.occupancy:'-');
   rateRow('เฉลี่ยรับใหม่ต่อวัน',s.admitted&&days?parseFloat((s.admitted/days).toFixed(2)):'-');
   rateRow('เฉลี่ยรับจาก ER ต่อวัน',(s.erAdmits||0)&&days?parseFloat(((s.erAdmits||0)/days).toFixed(2)):'-');
 
@@ -3866,10 +4017,10 @@ function addMonthSheet(wb,payload){
     }
     blank(4);
   }
-  secHdr('🏆  ส่วนที่ 3 : 5 อันดับโรค',C.blue2,SC);
+  secHdr('ส่วนที่ 3 : 5 อันดับโรค',C.blue2,SC);
   blank(2);
-  top5Section('🏆  5 อันดับโรคแรกรับของเดือน',C.navyBlue,payload.topDiag,C.bgLight,C.numBlue);
-  top5Section('💔  5 อันดับโรคเสียชีวิตของเดือน',C.red2,payload.topDeath,C.bgRed,C.red);
+  top5Section('5 อันดับโรคแรกรับของเดือน',C.navyBlue,payload.topDiag,C.bgLight,C.numBlue);
+  top5Section('5 อันดับโรคเสียชีวิตของเดือน',C.red2,payload.topDeath,C.bgRed,C.red);
 
   blank(8);
 
@@ -3879,7 +4030,7 @@ function addMonthSheet(wb,payload){
   // ══════════════════════════════════════════════════════════
   var QC=5;
   var rQIT=push(Array(QC).fill(''),30); mr(rQIT,0,QC-1);
-  sc(rQIT,0,'📋  Quality Indicators รายเดือน — RCU1',
+  sc(rQIT,0,'Quality Indicators รายเดือน — RCU1',
     {font:{name:'TH Sarabun New',sz:13,bold:true,color:{rgb:'FFFFFFFF'}},fill:BG(C.navy),alignment:AL('center','center'),border:BD()});
 
   var rQIH=push(['รายการ QI','เกณฑ์','ตัวเศษ','ตัวส่วน','ร้อยละ/ผล'],28);
@@ -3916,7 +4067,7 @@ function addMonthSheet(wb,payload){
   }
 
   // ── QI 1-2: SAPS III ───────────────────────────────────────
-  qiSecHdr('📈  QI 1–2 : SAPS III',C.purple);
+  qiSecHdr('QI 1–2 : SAPS III',C.purple);
   qiItem('1. อัตราการเสียชีวิตในผู้ป่วยที่มี SAPS III 51–60%','< 10%',qi.saps5160dead,qi.saps5160);
   qiPlain('— จำนวนผู้ป่วยที่มี SAPS III 51–60% (ราย)',qi.saps5160);
   qiPlain('— จำนวนผู้ป่วย SAPS III 51–60% ที่เสียชีวิต (ราย)',qi.saps5160dead);
@@ -3925,25 +4076,25 @@ function addMonthSheet(wb,payload){
   qiPlain('— จำนวนผู้ป่วย SAPS III ≥61% ที่รอดชีวิต (ราย)',qi.saps6170surv);
 
   // ── QI 3: V/S stable ───────────────────────────────────────
-  qiSecHdr('💓  QI 3 : V/S คงที่ภายใน 72 ชม.',C.navyBlue);
+  qiSecHdr('QI 3 : V/S คงที่ภายใน 72 ชม.',C.navyBlue);
   qiItem('3. อัตราผู้ป่วยมีสัญญาณชีพคงที่ภายใน 72 ชั่วโมง หลังเข้า ICU','≥ 80%',qi.vsStableN,s.admitted||null);
   qiPlain('— จำนวนผู้ป่วยรับใหม่/รับย้ายทั้งหมด (ราย)',s.admitted||0);
   qiPlain('— จำนวนผู้ป่วยที่มี V/S คงที่ภายใน 72 ชั่วโมง (ราย)',qi.vsStableN);
 
   // ── QI 4: Off Tube 7 วัน ───────────────────────────────────
-  qiSecHdr('💨  QI 4 : ถอดท่อช่วยหายใจภายใน 7 วัน',C.grey);
+  qiSecHdr('QI 4 : ถอดท่อช่วยหายใจภายใน 7 วัน',C.grey);
   qiItem('4. อัตราผู้ป่วยถอดท่อช่วยหายใจได้ภายใน 7 วัน หลังเข้า ICU','',qi.tubeYes,qi.ventPts);
   qiPlain('— จำนวนผู้ป่วยที่ใส่ท่อช่วยหายใจทั้งหมด (ราย)',qi.ventPts);
   qiPlain('— จำนวนผู้ป่วยที่ถอดท่อช่วยหายใจได้ใน 7 วัน (ราย)',qi.tubeYes);
 
   // ── QI 5: DKA QoL ──────────────────────────────────────────
-  qiSecHdr('🍬  QI 5 : คุณภาพชีวิตผู้ป่วย DKA (ติดตาม 1 เดือน)',C.green);
+  qiSecHdr('QI 5 : คุณภาพชีวิตผู้ป่วย DKA (ติดตาม 1 เดือน)',C.green);
   qiItem('5. อัตราคุณภาพชีวิตผู้ป่วย DKA จำหน่ายจาก RCU ระดับปานกลางขึ้นไป','≥ 80%','กรอกเอง','กรอกเอง');
   qiPlain('— จำนวนผู้ป่วย DKA ที่จำหน่ายจาก RCU1 (ราย)','กรอกเอง');
   qiPlain('— จำนวนผู้ป่วยคุณภาพชีวิตระดับปานกลางขึ้นไป (ราย)','กรอกเอง');
 
   // ── QI 6-7: Sepsis ─────────────────────────────────────────
-  qiSecHdr('🦠  QI 6–7 : Sepsis',C.darkBlue);
+  qiSecHdr('QI 6–7 : Sepsis',C.darkBlue);
   qiItem('6. ร้อยละผู้ป่วย Sepsis ไม่มี AKI stage 2–3 (KDIGO) หลังรักษา 6 ชม.','≥ 80%',qi.sepsisNoAKI,qi.sepsisN);
   qiPlain('— จำนวนผู้ป่วย Sepsis รายใหม่ที่เกิดในวอร์ด (ราย)',qi.sepsisN);
   qiPlain('— จำนวนผู้ป่วย Sepsis ไม่มี AKI stage 2–3 หลัง 6 ชม. (ราย)',qi.sepsisNoAKI);
@@ -3951,7 +4102,7 @@ function addMonthSheet(wb,payload){
   qiPlain('— จำนวนผู้ป่วย Sepsis รายใหม่ที่เกิด Septic shock หลัง 6 ชม. (ราย)',qi.sepsisShock);
 
   // ── QI 8-10: DKA ───────────────────────────────────────────
-  qiSecHdr('🍬  QI 8–10 : DKA',C.green);
+  qiSecHdr('QI 8–10 : DKA',C.green);
   qiItem('8. ร้อยละผู้ป่วย DKA ไม่มี Blood Sugar < 70 mg/dL ระหว่างรักษา','100%',qi.dkaNoBs,qi.dkaN);
   qiPlain('— จำนวนผู้ป่วย DKA ทั้งหมด (ราย)',qi.dkaN);
   qiPlain('— จำนวนผู้ป่วย DKA ไม่มี BS < 70 mg/dL (ราย)',qi.dkaNoBs);
@@ -3962,13 +4113,13 @@ function addMonthSheet(wb,payload){
   qiPlain('— จำนวนผู้ป่วย DKA ที่มีภาวะ Hypokalemia ทั้งหมด (ราย)',qi.dkaHypo);
 
   // ── QI 11: Return to ICU ───────────────────────────────────
-  qiSecHdr('🏥  QI 11 : Return to ICU',C.teal);
+  qiSecHdr('QI 11 : Return to ICU',C.teal);
   qiItem('11. อัตราการ Return to ICU ภายใน 72 ชั่วโมง','< 3%',qi.returnICU,qi.transferPts);
   qiPlain('— จำนวนผู้ป่วยที่ย้ายออกจาก ICU ทั้งหมด (ราย)',qi.transferPts);
   qiPlain('— จำนวนผู้ป่วยที่ย้ายกลับ ICU ภายใน 72 ชม. (ราย)',qi.returnICU);
 
   // ── Ventilator / Wean Detail ────────────────────────────────
-  qiSecHdr('💨  Ventilator / Wean Detail',C.grey);
+  qiSecHdr('Ventilator / Wean Detail',C.grey);
   qiItem('Re-intubation หลัง Wean success ภายใน 24 ชั่วโมง','-',qi.retube24,qi.weanOkN);
   qiItem('Re-intubation หลัง Wean success ภายใน 72 ชั่วโมง','-',qi.retube72,qi.weanOkN);
   qiPlain('— จำนวน Pt ใส่เครื่องช่วยหายใจ (ราย)',qi.ventPts);
@@ -3978,7 +4129,7 @@ function addMonthSheet(wb,payload){
   qiItem('อัตราผู้ป่วยถอดท่อช่วยหายใจได้ภายใน 7 วัน หลังเข้า ICU','-',qi.tubeYes,qi.ventPts);
 
   // ── SAPS III Detail ─────────────────────────────────────────
-  qiSecHdr('📈  SAPS III Detail',C.purple);
+  qiSecHdr('SAPS III Detail',C.purple);
   qiPlain('— จำนวนผู้ป่วยที่มี SAPS III 51–60% (ราย)',qi.saps5160);
   qiPlain('— จำนวนผู้ป่วย SAPS III 51–60% ที่เสียชีวิต (ราย)',qi.saps5160dead);
   qiItem('อัตราการเสียชีวิตในผู้ป่วยที่มี SAPS III 51–60%','-',qi.saps5160dead,qi.saps5160);
@@ -3989,7 +4140,7 @@ function addMonthSheet(wb,payload){
   qiItem('อัตราผู้ป่วยมี V/S คงที่ภายใน 72 ชั่วโมง หลังเข้า ICU','-',qi.vsStableN,s.admitted||null);
 
   // ── CPR QI ──────────────────────────────────────────────────
-  qiSecHdr('❤️  CPR QI',C.red);
+  qiSecHdr('CPR QI',C.red);
   qiPlain('— จำนวน Pt ได้รับการ CPR (ราย)',qi.cprPts);
   qiPlain('— จำนวน Pt มี ROSC (ราย)',qi.roscN);
   qiPlain('— จำนวน Pt CPR รอดชีวิต > 24 ชม. (ราย)',qi.surv24N);
