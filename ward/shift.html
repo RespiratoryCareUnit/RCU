@@ -369,7 +369,7 @@
   </button>
   <button class="export-btn" id="btn-export-p4pdaily">
     <span class="icon"></span>
-    <span>p4p รายวัน<small>ภาระงาน + Diagnosis แยก 3 เวร</small></span>
+    <span>p4p รายวัน<small>ภาระงาน + Diagnosis แยก 3 เวร · รายเดือนมีสรุปท้ายแผ่น</small></span>
   </button>
   <button class="export-btn" id="btn-export-pdf" style="border-color:var(--ok);color:var(--ok);">
     <span class="icon"></span>
@@ -2290,7 +2290,228 @@ function buildHattakanMonthSheet(year, month1, onlyDay){
   return { ws, monthTotals };
 }
 
-function buildP4pMonthSheet(year, month1, onlyDay){
+/* ===== สรุปท้ายใบลงยอด P4P (ตั้งแต่ พ.ย. 2569) =====
+   ตารางรายวัน: ผู้ป่วยหนักโรคหัวใจ / ICU need = เฉลี่ย 3 เวร, ที่เหลือ = บวก 3 เวร
+   จำนวนวันนอนทั้งหมด = จากระบบลงทะเบียน นับเฉพาะคืนที่นอนในเดือนนี้ (รวมคนที่ยังนอนอยู่) → ไม่นับซ้ำข้ามเดือน
+   อัตราครองเตียง = วันนอนทั้งหมด × 100 ÷ (8 เตียง × จำนวนวันจริง) · รวมจำหน่ายไม่บวก "ไม่สมัครใจอยู่" ซ้ำ */
+const P4P_BEDS = 8;
+function p4pDayNum(s){                              // เหมือน _dayNum ในระบบลงทะเบียน
+  if(!s) return null;
+  const t = String(s).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(t) return Date.UTC(+t[1], +t[2]-1, +t[3]) / 86400000;
+  const d = new Date(s); if(isNaN(d)) return null;
+  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+}
+function p4pMonthDays(year, month1){                 // จำนวนวันที่ใช้คิด: เดือนที่จบแล้ว = ทั้งเดือน, เดือนปัจจุบัน = ถึงวันนี้
+  const mStart = Date.UTC(year, month1-1, 1)/86400000, mEndEx = Date.UTC(year, month1, 1)/86400000;
+  const n = new Date(), todayN = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())/86400000;
+  const endEx = Math.min(mEndEx, todayN + 1);
+  return { mStart, mEndEx, endEx, todayN, days: Math.max(0, endEx - mStart), full: mEndEx - mStart };
+}
+function regMonthBedDays(reg, year, month1){
+  if(!Array.isArray(reg)) return null;
+  const M = p4pMonthDays(year, month1);
+  let bed = 0, remain = 0;
+  reg.forEach(p=>{
+    const a = p4pDayNum(p.admitDate); if(a == null) return;
+    let e;
+    if(p.status === "admitted") e = M.todayN + 1;                      // ยังนอนอยู่ → นับถึงวันนี้
+    else { const d = p4pDayNum(p.dischargeDate); if(d == null) return; e = d <= a ? a + 1 : d; }   // รับ-ออกวันเดียวกัน = 1 วัน
+    const s0 = Math.max(a, M.mStart), e0 = Math.min(e, M.endEx);
+    if(e0 > s0){ bed += e0 - s0; if(e >= M.endEx) remain += e0 - s0; }   // ยังอยู่ตอนสิ้นช่วง = ยกไปเดือนหน้า
+  });
+  return { bed, remain, days: M.days, full: M.full };
+}
+function appendP4pMonthSummary(aoa, c){
+  const { year, month1, dayFrom, dayTo, nDays, reg, sum, carryStart } = c;
+  const lastCol = 1 + nDays*3;
+  const r2 = v => Math.round(v*100)/100;
+  const recOf = d => allDays[`${year}-${String(month1).padStart(2,"0")}-${String(d).padStart(2,"0")}`];
+  const nums = (rec, path) => SHIFTS.map(sh=>{ const x = parseFloat(getDeep((rec.shifts||{})[sh] || {}, path)); return isNaN(x) ? null : x; }).filter(v=> v !== null);
+  const rnNums = rec => nums(rec, "staff.RN.normal").concat(nums(rec, "staff.RN.ot"));   // นับเฉพาะ RN (ปกติ + OT)
+  const DAILY = [                                    // [ชื่อแถว, วิธีคิด, ช่องข้อมูล, ไม่มียอดรวมเดือน]
+    ["1. จำนวนผู้ป่วยหนักโรคหัวใจ (รวม 3 เวร)", "sum", "p4pd.heart", true],
+    ["2. ICU need (คน : รวม 3 เวร)", "sum", "p4pd.icuNeed", true],
+    ["3. RN+TN ที่ขึ้นเวรทั้งหมดรวม OT/วัน", "rntn", null, true],
+    ["4. ยอดยกมา", "blank"],
+    ["5. รับใหม่", "sum", "census.newAdmit"],
+    ["6. รับย้าย", "sum", "census.transferIn"],
+    ["7. ย้าย", "sum", "census.transferOut"],
+    ["8. จำหน่าย", "sum", "census.discharge"],
+    ["      ไม่สมัครใจอยู่ (ย่อยของจำหน่าย)", "sum", "p4pd.notVoluntary"],
+    ["9. Refer", "sum", "census.refer"],
+    ["10. ถึงแก่กรรม", "sum", "census.dead"],
+    ["11. คงพยาบาล", "blank"],
+    ["12. จำนวนวันนอน (ตามที่ลงในเวร)", "sum", "p4pd.bedDays"],
+  ];
+  const info = {};
+  aoa.push([]);
+  info.dailyTitle = aoa.length; aoa.push(["สรุปรายวัน (รวม 3 เวร)"]);
+  info.dailyHead = aoa.length;
+  const head = ["ภาระงานบริการ"];
+  for(let d=dayFrom; d<=dayTo; d++) head.push(String(d), "", "");
+  head.push("รวมเดือน"); aoa.push(head);
+  info.dailyFirst = aoa.length; info.dailyCount = DAILY.length;
+  DAILY.forEach(([label, mode, path, noTotal])=>{
+    const row = [label]; let total = 0;
+    for(let d=dayFrom; d<=dayTo; d++){
+      const rec = recOf(d); let v = "";
+      if(rec && (mode === "sum" || mode === "rntn")){                 // บวก 3 เวร เป็นเลขจริง
+        const t = (mode === "rntn" ? rnNums(rec) : nums(rec, path)).reduce((x,y)=>x+y,0);
+        v = t || ""; total += t;
+      }
+      row.push(v, "", "");
+    }
+    row.push(mode === "sum" && !noTotal ? total : "");              // แถว 1–3 ไม่มียอดรวมเดือน (เหมือนฟอร์ม)
+    aoa.push(row);
+  });
+
+  // ---- กล่อง "รวมของ หน." : ค่าที่ใช้รายงาน สูตรเดียวกับฟอร์ม — หัวใจ / ICU need = AVERAGE 3 เวร (ช่องว่างไม่นับ), RN+TN = SUM 3 เวร ----
+  const HN_ROWS = [
+    ["จำนวนผู้ป่วยหนักโรคหัวใจ (เฉลี่ย/วัน)", rec=> nums(rec, "p4pd.heart"), "avg"],
+    ["ICU need (คน : ค่าเฉลี่ย/วัน)", rec=> nums(rec, "p4pd.icuNeed"), "avg"],
+    ["RN+TN ที่ขึ้นเวรทั้งหมดรวมOT/วัน (คน/วัน)", rnNums, "sum"],
+  ];
+  aoa.push([]);
+  info.hnTitle = aoa.length; aoa.push(["รวมของ หน. (แยกไว้ดูรายงาน)"]);
+  info.hnHead = aoa.length;
+  const headHn = ["รายการ"];
+  for(let d=dayFrom; d<=dayTo; d++) headHn.push(String(d), "", "");
+  aoa.push(headHn);
+  info.hnFirst = aoa.length; info.hnCount = HN_ROWS.length;
+  HN_ROWS.forEach(([label, get, how])=>{
+    const row = [label];
+    for(let d=dayFrom; d<=dayTo; d++){
+      const rec = recOf(d); let v = "";
+      if(rec){ const a = get(rec); if(a.length){ const t = a.reduce((x,y)=>x+y,0); v = how === "avg" ? t / a.length : t; } }
+      row.push(v, "", "");
+    }
+    aoa.push(row);
+  });
+
+  const rb = regMonthBedDays(reg, year, month1);
+  const M = p4pMonthDays(year, month1), days = M.days;
+  const newAdmit = sum("census.newAdmit"), transIn = sum("census.transferIn"), transOut = sum("census.transferOut");
+  const disch = sum("census.discharge"), notVol = sum("p4pd.notVoluntary"), refer = sum("census.refer"), dead = sum("census.dead");
+  const totalAdmit = newAdmit + transIn, totalOut = transOut + disch + refer + dead;
+  const totalPts = carryStart + totalAdmit;
+  const summary = [
+    ["จำนวนวันนอนทั้งหมด (จากระบบลงทะเบียน)", rb ? rb.bed : "โหลดไม่ได้"],
+    ["    วันนอนที่เหลือ (คนที่ยังนอนอยู่ รวมในยอดบนแล้ว)", rb ? rb.remain : "-"],
+    ["จำนวนผู้ป่วยทั้งหมด", totalPts],
+    ["ยอดยกมา", carryStart],
+    ["รวมรับทั้งหมด", totalAdmit],
+    ["รวมจำหน่ายทั้งหมด", totalOut],
+    ["คงพยาบาล", totalPts - totalOut],
+    ["อัตราตาย (%)", totalPts ? r2(dead*100/totalPts) : 0],
+    ["อัตราครองเตียง (%)", rb && days ? r2(rb.bed*100/(P4P_BEDS*days)) : "-"],
+    ["จำนวนวันที่ผู้ป่วยอยู่ รพ. (วัน/คน)", rb && totalPts ? r2(rb.bed/totalPts) : "-"],
+    ["จำนวนผู้ป่วยในแต่ละวัน (เฉลี่ย)", rb && days ? r2(rb.bed/days) : "-"],
+    ["เฉลี่ยรับย้ายต่อวัน", days ? r2(transIn/days) : 0],
+    ["เฉลี่ยรับใหม่ต่อวัน", days ? r2(newAdmit/days) : 0],
+  ];
+  const side = [["รับใหม่", newAdmit], ["รับย้าย", transIn], ["ย้าย", transOut], ["จำหน่าย", disch],
+                ["ไม่สมัครใจอยู่", notVol], ["Refer", refer], ["ถึงแก่กรรม", dead]];
+  aoa.push([]);
+  info.sumTitle = aoa.length; aoa.push(["สรุปประจำเดือน", "", "", "", "", "รวมทั้งเดือน"]);
+  info.sumFirst = aoa.length; info.sumCount = summary.length; info.sideCount = side.length;
+  summary.forEach(([label, val], i)=>{
+    const row = [label, val, "", "", ""];
+    if(side[i]) row.push(side[i][0], "", "", side[i][1]);
+    aoa.push(row);
+  });
+
+  aoa.push([]);
+  info.dxTitle = aoa.length; aoa.push(["โรค", "รวมทั้งเดือน"]);
+  info.dxFirst = aoa.length; info.dxCount = DIAG_LIST.length;
+  DIAG_LIST.forEach((d, i)=>{
+    const depth = d.startsWith("——") ? 2 : (d.startsWith("—") ? 1 : 0);
+    aoa.push([" ".repeat(depth*4) + d.replace(/^—+\s*/, ""), sum(`diag.d${i}`), "", ""]);
+  });
+
+  aoa.push([]);
+  const notes = [
+    "หมายเหตุ: จำนวนวันนอนทั้งหมด นับจากระบบลงทะเบียน เฉพาะคืนที่ผู้ป่วยนอนในเดือนนี้ รวมผู้ที่ยังนอนอยู่ จึงไม่นับซ้ำข้ามเดือน",
+    "สรุปรายวัน = บวก 3 เวร (เลขจริง ไม่เฉลี่ย) · กล่องรวมของ หน. = หัวใจ / ICU need เฉลี่ย 3 เวร, RN+TN รวม 3 เวร (สูตรเดียวกับฟอร์ม)",
+    `อัตราครองเตียง = วันนอนทั้งหมด × 100 ÷ (${P4P_BEDS} เตียง × ${days} วัน)` +
+      (days === 0 ? " — ยังไม่ถึงเดือนนี้" : (days < M.full ? ` — เดือนยังไม่จบ คิดถึงวันที่ ${days} (วันนี้)` : "")),
+    "รวมจำหน่าย = ย้าย + จำหน่าย + Refer + ถึงแก่กรรม (ไม่สมัครใจอยู่เป็นส่วนหนึ่งของจำหน่าย ไม่บวกซ้ำ)",
+  ];
+  if(!rb) notes.push("โหลดข้อมูลจากระบบลงทะเบียนไม่ได้ตอน Export — ช่องวันนอนทั้งหมดและอัตราครองเตียงจึงว่าง ลอง Export ใหม่เมื่อมีเน็ต");
+  info.noteFirst = aoa.length; info.noteCount = notes.length;
+  notes.forEach(t=> aoa.push([t]));
+  info.lastCol = lastCol;
+  return info;
+}
+function styleP4pMonthSummary(ws, I, nDays, lastCol){
+  const E = (r, c)=> XLSX.utils.encode_cell({r, c});
+  const M = ws["!merges"] = ws["!merges"] || [];
+  const HEAD = {font:{bold:true, color:{rgb:"082A66"}}, fill:{fgColor:{rgb:"DDE6F7"}}, alignment:{horizontal:"center", vertical:"center"}};
+  // ตารางแบบวันละช่อง: "สรุปรายวัน" (มีคอลัมน์รวมเดือน) และ "รวมของ หน." (ไม่มี)
+  const dayBlock = (title, head, first, count, withTotal)=>{
+    const endCol = withTotal ? lastCol : lastCol - 1;
+    M.push({s:{r:title,c:0}, e:{r:title,c:endCol}});
+    styleCell(ws, E(title,0), {font:{bold:true, sz:12, color:{rgb:"082A66"}}, fill:{fgColor:{rgb:"DDE6F7"}}});
+    styleCell(ws, E(head,0), HEAD); if(withTotal) styleCell(ws, E(head,lastCol), HEAD);
+    for(let d=0; d<nDays; d++){
+      const col = 1 + d*3;
+      M.push({s:{r:head,c:col}, e:{r:head,c:col+2}});
+      styleCell(ws, E(head,col), HEAD);
+      for(let k=0; k<count; k++){
+        const r = first + k;
+        M.push({s:{r,c:col}, e:{r,c:col+2}});
+        styleCell(ws, E(r,col), Object.assign({alignment:{horizontal:"center", vertical:"center"}}, d % 2 ? {fill:{fgColor:{rgb:"F7F9FD"}}} : {}));
+      }
+    }
+    for(let k=0; k<count; k++){
+      const r = first + k;
+      styleCell(ws, E(r,0), {alignment:{horizontal:"left", vertical:"center", wrapText:true}});
+      if(withTotal) styleCell(ws, E(r,lastCol), {font:{bold:true}, fill:{fgColor:{rgb:"FFF4E0"}}, alignment:{horizontal:"center", vertical:"center"}});
+    }
+  };
+  dayBlock(I.dailyTitle, I.dailyHead, I.dailyFirst, I.dailyCount, true);
+  dayBlock(I.hnTitle, I.hnHead, I.hnFirst, I.hnCount, false);
+  // ทศนิยม 2 ตำแหน่งแบบในฟอร์ม: กล่อง "รวมของ หน." และแถวอัตรา/ค่าเฉลี่ยในสรุปประจำเดือน (สรุปรายวันเป็นเลขจริง ไม่มีทศนิยม)
+  const fmt2 = (r, c)=>{ const x = ws[E(r,c)]; if(x && x.t === "n"){ x.z = "0.00"; x.s = Object.assign({}, x.s, {numFmt:"0.00"}); } };
+  for(let k=0; k<I.hnCount; k++) for(let d=0; d<nDays; d++) fmt2(I.hnFirst + k, 1 + d*3);
+  // สรุปประจำเดือน + กล่องยอดรวม
+  M.push({s:{r:I.sumTitle,c:0}, e:{r:I.sumTitle,c:3}});
+  M.push({s:{r:I.sumTitle,c:5}, e:{r:I.sumTitle,c:10}});
+  styleCell(ws, E(I.sumTitle,0), {font:{bold:true, sz:12, color:{rgb:"082A66"}}, fill:{fgColor:{rgb:"DDE6F7"}}});
+  styleCell(ws, E(I.sumTitle,5), {font:{bold:true, color:{rgb:"B9432F"}}, fill:{fgColor:{rgb:"FDECEA"}}, alignment:{horizontal:"center", vertical:"center"}});
+  for(let k=0; k<I.sumCount; k++){
+    const r = I.sumFirst + k, lbl = String((ws[E(r,0)] || {}).v || ""), isRate = lbl.includes("อัตรา");
+    const isRatio = isRate || /เฉลี่ย|วัน\/คน/.test(lbl);
+    M.push({s:{r,c:1}, e:{r,c:3}});
+    styleCell(ws, E(r,0), {font:{bold:isRate}, alignment:{horizontal:"left", vertical:"center", wrapText:true}});
+    styleCell(ws, E(r,1), {font:{bold:true, color:{rgb: isRate ? "B9432F" : "000000"}}, fill:{fgColor:{rgb: isRate ? "FDECEA" : "FFF4E0"}}, alignment:{horizontal:"center", vertical:"center"}});
+    if(isRatio) fmt2(r, 1);
+    if(k < I.sideCount){
+      M.push({s:{r,c:5}, e:{r,c:7}}); M.push({s:{r,c:8}, e:{r,c:10}});
+      styleCell(ws, E(r,5), {alignment:{horizontal:"left", vertical:"center"}, fill:{fgColor:{rgb:"FDE9F0"}}});
+      styleCell(ws, E(r,8), {font:{bold:true}, alignment:{horizontal:"center", vertical:"center"}, fill:{fgColor:{rgb:"FFF4E0"}}});
+    }
+  }
+  // โรครวมทั้งเดือน
+  M.push({s:{r:I.dxTitle,c:1}, e:{r:I.dxTitle,c:3}});
+  styleCell(ws, E(I.dxTitle,0), HEAD); styleCell(ws, E(I.dxTitle,1), HEAD);
+  for(let k=0; k<I.dxCount; k++){
+    const r = I.dxFirst + k;
+    M.push({s:{r,c:1}, e:{r,c:3}});
+    styleCell(ws, E(r,0), {alignment:{horizontal:"left", vertical:"center"}});
+    styleCell(ws, E(r,1), {font:{bold:true}, alignment:{horizontal:"center", vertical:"center"}});
+  }
+  // หมายเหตุ
+  for(let k=0; k<I.noteCount; k++){
+    const r = I.noteFirst + k;
+    M.push({s:{r,c:0}, e:{r,c:Math.min(lastCol, 40)}});
+    if(ws[E(r,0)]) ws[E(r,0)].s = {font:{sz:9, italic:true, color:{rgb:"555555"}}, alignment:{horizontal:"left", vertical:"center"}};
+  }
+}
+
+function buildP4pMonthSheet(year, month1, onlyDay, reg){
+  // ตั้งแต่ พ.ย. 2569: ท้ายแผ่นเป็น "สรุปรายวัน + สรุปเดือน + โรครวม" แบบในใบลงยอด (สูตรตามจริง)
+  const useNew = !onlyDay && (year*100 + month1) >= 202611;
   const dayFrom = onlyDay || 1;
   const dayTo   = onlyDay || daysInMonth(year, month1);
   const nDays   = dayTo - dayFrom + 1;
@@ -2367,8 +2588,7 @@ function buildP4pMonthSheet(year, month1, onlyDay){
   const BEDS = 8;
   const r2 = v => Math.round(v*100)/100;
 
-  aoa.push([]);
-  aoa.push(["สรุปประจำเดือน"]);
+  if(!useNew){ aoa.push([]); aoa.push(["สรุปประจำเดือน"]); }
   const summaryRows = [
     ["จำนวนวันนอนทั้งหมด", bedDays],
     ["จำนวนผู้ป่วยทั้งหมด", totalPts],
@@ -2393,12 +2613,13 @@ function buildP4pMonthSheet(year, month1, onlyDay){
     ["ถึงแก่กรรม", deaths],
   ];
   const summaryStartRow = aoa.length; // 0-indexed row of the first summary line
-  summaryRows.forEach(([label,val],i)=>{
+  if(!useNew) summaryRows.forEach(([label,val],i)=>{
     const mv = moveRows[i];
     const row = [label, val, "", "", ""];      // value merged across cols B-D
     if(mv) row.push(mv[0], "", "", mv[1]);     // label merged F-H, value merged I-K
     aoa.push(row);
   });
+  const NS = useNew ? appendP4pMonthSummary(aoa, { year, month1, dayFrom, dayTo, nDays, reg, sum, carryStart }) : null;
 
   const lastCol = 1 + nDays*3;
   const ws = XLSX.utils.aoa_to_sheet(aoa);
@@ -2433,6 +2654,7 @@ function buildP4pMonthSheet(year, month1, onlyDay){
     r++;
   });
 
+  if(!useNew){
   // summary header + rows
   styleCell(ws, XLSX.utils.encode_cell({r:summaryStartRow-1, c:0}),
     {font:{bold:true, sz:12, color:{rgb:"082A66"}}, fill:{fgColor:{rgb:"DDE6F7"}}});
@@ -2469,6 +2691,8 @@ function buildP4pMonthSheet(year, month1, onlyDay){
     styleCell(ws, XLSX.utils.encode_cell({r:rr, c:8}), {font:{bold:true}, alignment:{horizontal:"center"}, fill:{fgColor:{rgb:"FFF4E0"}}});
   });
 
+  }
+  if(NS) styleP4pMonthSummary(ws, NS, nDays, lastCol);
   return ws;
 }
 
@@ -2587,16 +2811,42 @@ function exportHattakanDay(){
 }
 
 /* ---------------- p4p รายวัน ---------------- */
-function exportP4pMonths(){
+async function fetchRegistryFresh(){                // ดึงรายชื่อล่าสุดตอนกด Export (รอไม่เกิน 20 วินาที)
+  const ctrl = ("AbortController" in window) ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(()=> ctrl.abort(), 20000) : null;
+  try{
+    const res = await fetch(REG_URL + "?action=load&t=" + Date.now(), ctrl ? { signal: ctrl.signal } : undefined);
+    const j = await res.json();
+    if(j && j.ok && Array.isArray(j.patients)){ regPatients = j.patients; return j.patients; }
+  }catch(e){}
+  finally{ if(timer) clearTimeout(timer); }
+  return null;
+}
+let p4pExporting = false;
+async function exportP4pMonths(){
+  if(p4pExporting) return;
   saveStore();
   const sel = getSelectedMonths();
   if(!sel) return;
-  const wb = XLSX.utils.book_new();
-  sel.list.forEach(mo=>{
-    XLSX.utils.book_append_sheet(wb, buildP4pMonthSheet(mo.year, mo.month1),
-      `${THAI_MONTHS[mo.month1]}${String(mo.year+543).slice(-2)}`);
-  });
-  XLSX.writeFile(wb, `p4pรายวัน_${sel.fromVal}_ถึง_${sel.toVal}.xlsx`);
+  p4pExporting = true;
+  const btn = document.getElementById("btn-export-p4pdaily"), btnText = btn ? btn.innerHTML : "";
+  try{
+    let reg;
+    if(sel.list.some(mo=> mo.year*100 + mo.month1 >= 202611)){
+      if(btn) btn.innerHTML = "กำลังดึงวันนอนจากระบบลงทะเบียน...";
+      reg = await fetchRegistryFresh();
+      if(!reg && !confirm("โหลดข้อมูลจากระบบลงทะเบียนไม่ได้\nช่องวันนอนทั้งหมดและอัตราครองเตียงจะว่าง\n\nกด OK เพื่อดาวน์โหลดต่อ หรือ Cancel เพื่อลองใหม่ภายหลัง")) return;
+    }
+    const wb = XLSX.utils.book_new();
+    sel.list.forEach(mo=>{
+      XLSX.utils.book_append_sheet(wb, buildP4pMonthSheet(mo.year, mo.month1, undefined, reg),
+        `${THAI_MONTHS[mo.month1]}${String(mo.year+543).slice(-2)}`);
+    });
+    XLSX.writeFile(wb, `p4pรายวัน_${sel.fromVal}_ถึง_${sel.toVal}.xlsx`);
+  } finally {
+    p4pExporting = false;
+    if(btn) btn.innerHTML = btnText;
+  }
 }
 function exportP4pDay(){
   saveStore();
