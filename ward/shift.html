@@ -613,7 +613,7 @@ async function labApply(){
 }
 function labNoteHtml(){
   let t;
-  if(!labLinked()) t = 'ยังไม่ได้เชื่อมแอปแลป: เปิด <a href="lab.html">บันทึกส่งแลป</a> แล้วกดปุ่มมุมขวาบนเพื่อเชื่อม Google Sheet';
+  if(!labLinked()) t = 'ยังไม่ได้เชื่อมแอปแลป: เปิด <a href="lab.html">บันทึกส่งแลป</a> แล้วกดปุ่มมุมขวาบนเพื่อใส่รหัสของวอร์ด (ครั้งเดียวต่อเครื่อง)';
   else if(labErr) t = "อ่านยอดจากแอปแลปไม่ได้ จะลองใหม่เอง";
   else if(!labCounts) t = "กำลังอ่านยอดจากแอปแลป...";
   else t = "CXR, CT, Ultrasound, MRI, เจาะเลือดส่งตรวจ และเลือดที่ตาม กรอกให้จากแอปแลป แก้เองได้";

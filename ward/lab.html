@@ -169,7 +169,7 @@ dialog input{margin-bottom:10px}
 <dialog id="ddel"><h2>ลบรายการนี้?</h2><p id="dtext"></p><div class="row"><button id="dno">ไม่ลบ</button><button class="del" id="dyes">ลบ</button></div></dialog>
 <dialog id="dph"><h2>รูปใบ consult</h2><p class="mut" style="margin:0 0 8px">แตะรูปเพื่อขยาย</p><div id="phbox"></div><div class="row"><button id="phno">ปิด</button></div></dialog>
 <dialog id="dset"><h2>เชื่อม Google Sheet</h2>
-<p class="mut">ตั้งครั้งเดียวต่อเครื่อง ทุกเครื่องที่ใช้ลิงก์และรหัสเดียวกันจะเห็นข้อมูลชุดเดียวกัน</p>
+<p class="mut">ตั้งครั้งเดียวต่อเครื่อง ใส่รหัสของวอร์ดแล้วทุกเครื่องจะเห็นข้อมูลชุดเดียวกัน</p>
 <label for="surl">ลิงก์ Web app (ลงท้าย /exec)</label><input id="surl" inputmode="url" autocomplete="off">
 <label for="skey">รหัสของวอร์ด</label><input id="skey" type="password" autocomplete="off">
 <p class="mut" id="sinfo"></p>
@@ -178,7 +178,7 @@ dialog input{margin-bottom:10px}
 <script>
 'use strict';
 /* ใส่ลิงก์ Web app ตรงนี้ได้ จะได้ไม่ต้องวางทุกเครื่อง (ห้ามใส่รหัสวอร์ดในไฟล์นี้ เพราะไฟล์บน GitHub เปิดดูได้) */
-const DEFAULT_URL = '';
+const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbwzhOjZkqCORSjZ6FhfFCQFekG7Ub1FYno2UH6Ue6FnPyJ2hgsg9MpI4-fFTU6TVySMMQ/exec';
 
 /* ระบบลงทะเบียนผู้ป่วย RCU1 (อ่านอย่างเดียว ลิงก์เดียวกับหน้า assign / shift) */
 const REG_URL = 'https://script.google.com/macros/s/AKfycbz67llALRKtVGJwVew6PKmVynCO6tibYGh4T5eiBdYHfabp4TStZ9ODHfDOCDc89zU6/exec';
@@ -597,7 +597,7 @@ $('xls').onclick = async () => {
 let busy = false, again = false, fail = '';
 function status() {
   const n = pend().length + (cfg('url') ? phWait : 0);
-  $('sync').textContent = !cfg('url') ? 'เฉพาะเครื่องนี้' : fail ? (n ? 'ซิงค์ไม่ได้ ค้าง ' + n : 'ซิงค์ไม่ได้') : n ? 'รอซิงค์ ' + n : '☁️ ซิงค์แล้ว';
+  $('sync').textContent = !cfg('url') ? (DEFAULT_URL ? 'แตะเพื่อใส่รหัส' : 'เฉพาะเครื่องนี้') : fail ? (n ? 'ซิงค์ไม่ได้ ค้าง ' + n : 'ซิงค์ไม่ได้') : n ? 'รอซิงค์ ' + n : '☁️ ซิงค์แล้ว';
 }
 async function sync() {
   const url = cfg('url'); if (!url) return;
@@ -632,7 +632,7 @@ $('sync').onclick = () => {
 $('sno').onclick = () => $('dset').close();
 $('syes').onclick = async () => {
   const u = $('surl').value.trim(), k = $('skey').value.trim();
-  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u) || !k) { $('sinfo').textContent = 'ใส่ลิงก์ที่ลงท้ายด้วย /exec และรหัสให้ครบ'; return; }
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u) || !k) { $('sinfo').textContent = 'ใส่รหัสของวอร์ดก่อน'; return; }
   if (u !== cfg('url')) { setCfg('since', '0'); for (const r of [...recs.values()]) put({ ...r, _p: 1 }); for (const p of await phAll()) if (p.up === 1) await phPut({ ...p, up: 0 }); }
   setCfg('url', u); setCfg('key', k); fail = ''; $('sinfo').textContent = 'กำลังเชื่อมต่อ';
   await sync();
@@ -655,6 +655,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { if
 addEventListener('online', sync);
 setInterval(() => { if (!document.hidden && F.auto) drawForm(); }, 15000);
 setInterval(() => { if (!document.hidden) sync(); }, 60000);
+if (DEFAULT_URL) $('surl').hidden = document.querySelector('label[for=surl]').hidden = true;   // มีลิงก์ในไฟล์แล้ว เหลือใส่แค่รหัส
 if (DEFAULT_URL && !cfg('url') && cfg('key')) setCfg('url', DEFAULT_URL);
 $('sync').addEventListener('click', () => { if (!$('surl').value) $('surl').value = DEFAULT_URL; });
 $('fdate').value = today(); $('month').value = today().slice(0, 7);
