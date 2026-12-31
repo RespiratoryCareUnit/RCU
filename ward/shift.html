@@ -79,6 +79,10 @@
   .proc-row input:disabled{background:#dde1e9;color:#3c3c3c;opacity:1;}
   .proc-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #e5e5e5;}
   .proc-row .lbl{flex:1;font-size:.8rem;}
+  .lab-tag{display:inline-block;margin-left:6px;font-size:.68rem;font-weight:700;color:#1f7a4d;}
+  .btn-lab-use{border:1.5px solid #c47a1f;background:#ffffff;color:#8a4f0c;border-radius:6px;padding:4px 7px;font-size:.68rem;font-weight:700;cursor:pointer;margin-left:6px;}
+  .btn-lab-use:disabled{opacity:.6;cursor:default;}
+  .lab-note{font-size:.74rem;color:#363b48;margin:0 2px 10px;line-height:1.5;}
   .proc-row .unit{font-size:.68rem;color:#4c4c4c;width:34px;}
   .proc-row input{width:56px;padding:6px;border:1px solid var(--line);border-radius:6px;text-align:center;font-size:.85rem;}
 
@@ -502,6 +506,129 @@ document.getElementById("popup-ok").addEventListener("click", ()=>{
   document.getElementById("popup-overlay").style.display = "none";
 });
 
+/* ================= ยอดหัตถการจากแอปบันทึกส่งแลป (lab.html) =================
+   ใช้ลิงก์และรหัสที่ตั้งไว้ใน lab.html ของเครื่องเดียวกัน (เว็บเดียวกันจึงอ่านร่วมกันได้)
+   กติกา: เติมเฉพาะช่องที่ว่าง หรือช่องที่ระบบเติมไว้เองและยังไม่มีใครแก้ · เลขที่พิมพ์เองไม่ถูกทับ · เวรที่ Submit แล้วไม่ถูกแตะ
+   proc.<ช่อง> = ค่าที่ใช้จริง · procAuto.<ช่อง> = ค่าล่าสุดที่ระบบเติม */
+const LAB_PRE = "rcu1lab:";
+const LAB_KEYS = ["p23","p24","p25","p29","p37","p51","p52","p53"];
+const LAB_CASE = { "xray|ส่ง CXR":"p23", "xray|CT":"p24", "xray|U/S":"p25", "xray|MRI":"p29" };       // นับเป็นราย
+const LAB_BAG = { "PRC":"p51", "LPRC":"p51", "LDPRC":"p51", "Platelet concentrate (PC)":"p52", "Single donor platelet (SDP)":"p52", "LPPC":"p52", "FFP":"p53", "Cryoprecipitate":"p53" };   // ตามเลือด: 1 ถุง = 1 ครั้ง
+let labCounts = null, labReady = false, labBusy = false, labErr = "";
+function labCfg(k){ try{ return localStorage.getItem(LAB_PRE + "c:" + k) || ""; }catch(e){ return ""; } }
+function labLinked(){ return !!(labCfg("url") && labCfg("key")); }
+function labCountOf(day, sh, k){ return (labCounts && labCounts[day] && labCounts[day][sh] && labCounts[day][sh][k]) || 0; }
+function labIsDraw(k){          // รายการที่ต้องเจาะเลือด
+  return /^(hema|immu)\|/.test(k) || (/^chem\|/.test(k) && !/^chem\|Body Fluid/.test(k)) || k === "micro|Blood (Hemoculture)";
+}
+function labTally(recs){
+  const out = {}, seen = new Set(), max = localISO();
+  recs.forEach(r=>{
+    if(!r || r.deleted || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || r.date > max || !SHIFTS.includes(r.shift)) return;
+    const c = ((out[r.date] = out[r.date] || {})[r.shift] = out[r.date][r.shift] || {}), items = Array.isArray(r.items) ? r.items : [];
+    const add = (k, n)=>{ c[k] = (c[k] || 0) + n; };
+    items.forEach(it=>{
+      if(LAB_CASE[it]){                                          // ผู้ป่วยคนเดิมในเวรเดียวกันนับ 1 ราย
+        const id = [r.date, r.shift, it, String(r.hn || "").trim() || "bed" + r.bed].join("~");
+        if(!seen.has(id)){ seen.add(id); add(LAB_CASE[it], 1); }
+      }
+      if(it.indexOf("blood|ตามเลือด: ") === 0){
+        const k = LAB_BAG[it.slice("blood|ตามเลือด: ".length)];
+        if(k) add(k, Math.max(1, parseInt((r.qty || {})[it]) || 1));
+      }
+    });
+    if(items.some(labIsDraw)) add("p37", 1);                     // บันทึก 1 ครั้ง = เจาะ 1 ครั้ง
+  });
+  return out;
+}
+function labStored(){
+  const m = new Map();
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(k && k.indexOf(LAB_PRE + "r:") === 0){ try{ const r = JSON.parse(localStorage.getItem(k)); if(r && r.id) m.set(r.id, r); }catch(e){} }
+  }
+  return m;
+}
+// ดึงบันทึกแลปส่วนที่ใหม่ (ใช้คลังเดียวกับ lab.html) แล้วเติมช่องหัตถการ
+async function labSync(){
+  if(labBusy || !labReady) return;
+  if(!labLinked()){ return; }
+  labBusy = true;
+  try{
+    const url = labCfg("url");
+    const res = await fetch(url, { method:"POST", body: JSON.stringify({ key: labCfg("key"), since: +labCfg("since") || 0, records: [] }) });
+    const j = await res.json();
+    if(!j.ok) throw new Error(j.error || "อ่านไม่สำเร็จ");
+    if(labCfg("url") !== url) return;
+    const have = labStored();
+    j.records.forEach(r=>{
+      const c = have.get(r.id);
+      if(!c || r.updatedAt >= c.updatedAt){ localStorage.setItem(LAB_PRE + "r:" + r.id, JSON.stringify(r)); have.set(r.id, r); }
+    });
+    localStorage.setItem(LAB_PRE + "c:since", String(j.now));
+    const before = JSON.stringify(labCounts) + labErr;
+    labCounts = labTally([...have.values()]); labErr = "";
+    const changed = await labApply();
+    const a = document.activeElement, typing = a && a.closest && a.closest("#proc-list") && a.tagName === "INPUT";
+    if(!typing && (changed || JSON.stringify(labCounts) !== before)) renderProcList();
+  }catch(e){ labErr = (e && e.message) || "เชื่อมต่อไม่ได้"; const n = document.getElementById("lab-note"); if(n) n.outerHTML = labNoteHtml(); }
+  finally{ labBusy = false; }
+}
+async function labApply(){
+  const a = document.activeElement, typing = a && a.closest && a.closest("#proc-list") && a.tagName === "INPUT";
+  // วันที่ต้องดู: วันที่มีบันทึกแลป + วันที่เคยเติมไว้ (เผื่อบันทึกแลปถูกลบหรือย้ายวัน)
+  const days = new Set(Object.keys(labCounts));
+  Object.keys(allDays).forEach(d=>{ if(SHIFTS.some(sh=> getDeep(allDays[d], `shifts.${sh}.procAuto`))) days.add(d); });
+  let any = false, cur = false;
+  for(const d of [...days].sort()){
+    if(d === currentDateKey && typing) continue;                 // กำลังพิมพ์อยู่ รอรอบหน้า
+    if(!allDays[d]){                                             // เครื่องนี้ยังไม่มีวันนี้: ถามส่วนกลางก่อน กันทับของเครื่องอื่น
+      try{
+        const r = await getOne(CLOUD_KIND, cloudDayKey(d));
+        if(!r.ok) continue;
+        if(!allDays[d]){
+          if(r.data && r.data.shifts){ allDays[d] = r.data; baseSnap[d] = JSON.stringify(r.data); }
+          else { allDays[d] = emptyDay(); baseSnap[d] = JSON.stringify(allDays[d]); }
+        }
+      }catch(e){ continue; }
+    }
+    if(d === currentDateKey) allDays[d] = data;
+    const day = allDays[d]; if(!day || !day.shifts) continue;
+    if(!pendingAll()[d] && !baseSnap[d]) baseSnap[d] = JSON.stringify(day);
+    let hit = false;
+    SHIFTS.forEach(sh=>{
+      if(getDeep(day, `procState.${sh}`) === "submitted") return;
+      LAB_KEYS.forEach(k=>{
+        const n = labCountOf(d, sh, k), rec = day.shifts[sh] || (day.shifts[sh] = {});
+        const v = String(getDeep(rec, `proc.${k}`) ?? "").trim(), au = getDeep(rec, `procAuto.${k}`);
+        const mine = au === undefined ? v === "" : v === (au === "0" ? "" : String(au));
+        if(!mine || (au === undefined && !n) || String(au) === String(n)) return;
+        setDeep(rec, `proc.${k}`, n ? String(n) : ""); setDeep(rec, `procAuto.${k}`, String(n)); hit = true;
+      });
+    });
+    if(hit){ any = true; if(d === currentDateKey) cur = true; pendingMark(d); }
+  }
+  if(any){ localStorage.setItem(STORE_KEY, JSON.stringify(allDays)); flushPending(true); }
+  return cur;
+}
+function labNoteHtml(){
+  let t;
+  if(!labLinked()) t = 'ยังไม่ได้เชื่อมแอปแลป: เปิด <a href="lab.html">บันทึกส่งแลป</a> แล้วกดปุ่มมุมขวาบนเพื่อเชื่อม Google Sheet';
+  else if(labErr) t = "อ่านยอดจากแอปแลปไม่ได้ จะลองใหม่เอง";
+  else if(!labCounts) t = "กำลังอ่านยอดจากแอปแลป...";
+  else t = "CXR, CT, Ultrasound, MRI, เจาะเลือดส่งตรวจ และเลือดที่ตาม กรอกให้จากแอปแลป แก้เองได้";
+  return `<div class="lab-note" id="lab-note">${t}</div>`;
+}
+function labTagHtml(sh, k, v, submitted){
+  if(!labCounts || !LAB_KEYS.includes(k)) return "";
+  const n = labCountOf(currentDateKey, sh, k), cur = String(v ?? "").trim();
+  if(cur === (n ? String(n) : "")) return n ? '<span class="lab-tag">จากแลป</span>' : "";
+  if(!n && getDeep(data.shifts[sh], `procAuto.${k}`) === undefined) return "";
+  return `<button type="button" class="btn-lab-use" data-k="${k}" ${submitted ? "disabled" : ""}>แลปนับได้ ${n}${submitted ? "" : " แตะเพื่อใช้"}</button>`;
+}
+setInterval(()=>{ if(!document.hidden) labSync(); }, 60000);
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) labSync(); });
+
 /* ---------------- procedure list (matches หัตถการปีงบ rows 3-71) ---------------- */
 const PROC_GROUPS = [
  { title:"การพยาบาลผู้ป่วยที่ใช้เครื่องช่วยหายใจและเครื่องมือพิเศษ", items:[
@@ -612,14 +739,14 @@ function renderProcList(){
         ? `<button type="button" class="btn-event-edit" id="btn-proc-edit">Edit</button>`
         : `<button type="button" class="btn-event-submit" id="btn-proc-submit">Submit</button>`}
     </div>
-  </div>`;
+  </div>${labNoteHtml()}`;
 
   PROC_GROUPS.forEach(g=>{
     html += `<div class="proc-group"><h4>${g.title}</h4>`;
     g.items.forEach(([key,label,unit])=>{
       const v = getDeep(data.shifts[sh], `proc.${key}`);
       html += `<div class="proc-row">
-        <span class="lbl">${label}</span><span class="unit">${unit}</span>
+        <span class="lbl">${label}${labTagHtml(sh, key, v, submitted)}</span><span class="unit">${unit}</span>
         <input type="number" min="0" ${dis} data-shift="${sh}" data-pf="proc.${key}" value="${v!==undefined&&v!==null?v:""}">
       </div>`;
     });
@@ -636,6 +763,12 @@ document.getElementById("proc-list").addEventListener("input", (e)=>{
 });
 
 document.getElementById("proc-list").addEventListener("click", (e)=>{
+  const lb = e.target.closest(".btn-lab-use");
+  if(lb){
+    const rec = data.shifts[currentShift], k = lb.dataset.k, n = labCountOf(currentDateKey, currentShift, k);
+    setDeep(rec, `proc.${k}`, n ? String(n) : ""); setDeep(rec, `procAuto.${k}`, String(n));
+    saveStore(); renderProcList(); return;
+  }
   if(e.target.closest("#btn-proc-submit")){
     procEditState[currentShift] = "submitted";
     saveStore();
@@ -650,6 +783,7 @@ document.getElementById("proc-list").addEventListener("click", (e)=>{
     const prevData = getDeep(data.shifts[prevShift], "proc") || {};
     let copied = 0;
     Object.entries(prevData).forEach(([key,val])=>{
+      if(labLinked() && LAB_KEYS.includes(key)) return;      // ช่องที่นับจากแอปแลป: แต่ละเวรมียอดของตัวเอง ไม่คัดลอก
       if(val !== undefined && val !== null && String(val).trim() !== ""){
         setDeep(data.shifts[currentShift], `proc.${key}`, val);
         copied++;
@@ -1791,6 +1925,7 @@ async function cloudLoad(silent){
       }
     }catch(e){ /* ใช้ทะเบียนในเครื่องต่อไป */ }
 
+    labReady = true; setTimeout(labSync, 0);          // เติมยอดแลปหลังโหลดของส่วนกลางครบแล้วเท่านั้น
     setSync(`โหลดแล้ว ${n} วัน — ${new Date().toLocaleTimeString("th-TH")}`, "ok");
     if(Object.keys(pendingAll()).length || icPendingT()) flushPending(true);
   }catch(err){

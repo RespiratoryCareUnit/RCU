@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1a33">
+<title>บันทึกส่งแลป RCU1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b1a33;--card:#132746;--in:#1d3660;--line:#2f4d7e;--ink:#eef4ff;--mute:#a9bddd;--pri:#4da3ff;--on:#06142b;--bad:#ff8a8a;--ok:#5fdc9a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Thai",system-ui,sans-serif;padding-bottom:96px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:8px 14px;background:var(--in)}
+input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--in);padding:8px 12px}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.wrap{max-width:1320px;margin:auto;padding:0 14px}
+header .wrap{display:flex;align-items:center;gap:10px;padding-block:12px;flex-wrap:wrap}
+h1{font-size:21px;margin:0;flex:1}
+h2{font-size:17px;margin:0 0 8px}
+#sync{font-size:14px;color:var(--mute);min-height:44px}
+a.menu{color:var(--pri);padding:10px 0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex}
+nav button{flex:1;background:none;border-radius:0;border-bottom:3px solid transparent;color:var(--mute);font-weight:600}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--pri)}
+main{padding-top:14px!important}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+label,.lb{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+.pt{display:grid;grid-template-columns:3fr 2fr;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1}
+.beds{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.beds button{padding:0;font-weight:700}
+button[aria-pressed=true]{background:var(--pri);color:var(--on);font-weight:700}
+.cats{display:grid;gap:12px}
+.cats .card{margin:0}
+#pinfo{margin:6px 0 0;font-size:14px;color:var(--mute)}#pinfo.bad{color:#ffc266}
+.tb{border-left:9px solid var(--t)!important}
+.body button>span{flex:1}
+.sb{display:flex;gap:6px}.sb>button{flex:1}
+.st{display:flex;align-items:center;gap:4px;flex:none}.st b{min-width:48px;text-align:center}
+.body .st button{width:44px;flex:none;justify-content:center;padding:0;font-size:22px}.st button::before{display:none!important}
+.ph{padding:6px 0 0!important}
+.btn{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;margin:0;background:var(--in);color:var(--ink);font-size:16px;border-radius:10px;cursor:pointer}
+.btn input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}
+.btn:focus-within{outline:3px solid #ffd166}
+.th{width:96px;font-size:14px}.th img{width:96px;height:96px;object-fit:cover;border-radius:8px;display:block;cursor:pointer}
+.th button{font-size:14px;padding:4px;justify-content:center;margin-top:4px}.th button::before{display:none!important}
+nav button{padding-inline:4px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:6px}
+.shots button{padding:0;height:190px;overflow:hidden;color:var(--mute);font-size:14px}
+.shots img{width:100%;height:100%;object-fit:cover;display:block}
+#dph{width:min(96vw,1000px);max-height:94vh;padding:12px}
+#dph .row{position:sticky;bottom:-12px;background:var(--card);padding:10px 0;margin:0}
+#phbox{overflow:auto}#phbox img{cursor:zoom-in}#phbox img.big{width:auto;max-width:none;cursor:zoom-out}
+#phbox img{width:100%;border-radius:8px;margin-bottom:8px}
+#tubes{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px}
+#tubes span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--t);margin-right:5px}
+#shift button{border:2px solid var(--c)}
+#shift button[aria-pressed=true],.tag{background:var(--c);color:var(--on);font-weight:700}
+.s0{--c:#a9b5ff}.s1{--c:#ffc266}.s2{--c:#6fd3a0}
+.rec{border-left:6px solid var(--c)}
+td.s0,td.s1,td.s2,th.s0,th.s1,th.s2{color:var(--c)}
+.cats .card{padding:0;overflow:hidden}
+.cats h2{margin:0}
+.hd{width:100%;background:none;display:flex;align-items:center;gap:8px;min-height:54px;font-weight:700;font-size:17px;text-align:left;border-radius:14px}
+.hd span{flex:1}
+.hd em{font-style:normal;font-size:14px;background:var(--pri);color:var(--on);border-radius:20px;padding:1px 10px}
+.hd em:empty{display:none}
+.hd::after{content:"▼";font-size:12px;color:var(--mute)}
+.hd[aria-expanded=true]::after{content:"▲"}
+.body{padding:0 12px 12px;display:grid;gap:6px}
+.body button{display:flex;align-items:center;gap:10px;text-align:left;width:100%}
+.body button::before{content:"";flex:none;width:20px;height:20px;border-radius:5px;border:2px solid var(--mute);font-size:14px;line-height:16px;text-align:center}
+.body button[aria-pressed=true]::before{content:"✓";border-color:var(--on)}
+.body .sub{display:grid;gap:6px;padding-left:28px}
+.bar{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);z-index:6}
+.bar .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
+#picked{flex:1;font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pri{background:var(--pri);color:var(--on);font-weight:700;padding-inline:22px}
+.err{color:var(--bad);margin:0 0 10px;font-weight:600}
+.rec{display:grid;gap:4px}
+.rec b{font-size:17px}
+.rec .m,.mut{color:var(--mute);font-size:14px}
+.rec p{margin:0;overflow-wrap:anywhere}
+.rec .row{justify-content:flex-end}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:14px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--mute);font-size:14px;font-weight:600}
+.sums{display:grid;gap:12px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ok);color:#042414;font-weight:700;padding:10px 18px;border-radius:10px;z-index:20;max-width:92vw}
+#toast.bad{background:var(--bad);color:#300}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(92vw,460px);padding:18px}
+dialog::backdrop{background:#000a}
+dialog .row{justify-content:flex-end;margin-top:14px}
+dialog input{margin-bottom:10px}
+.del{background:#7a2430}
+#warn{background:#7a2430;padding:10px 14px;border-radius:10px;margin-bottom:12px}
+@media(min-width:760px){.top{grid-template-columns:1fr 1fr 2fr}.top .half{grid-column:auto}.top .bedbox{grid-column:1/3}.cats{grid-template-columns:repeat(2,1fr);align-items:start}.sums{grid-template-columns:2fr 1fr;align-items:start}}
+@media(min-width:1100px){.cats{display:block;columns:4;column-gap:12px}.cats .card{break-inside:avoid;margin-bottom:12px}.body[hidden]{display:grid!important}.hd{pointer-events:none}.hd::after{display:none}.body button{min-height:40px;font-size:15px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>บันทึกส่งแลป RCU1</h1>
+<a class="menu" id="menu" href="index.html" hidden>เมนู</a>
+<button id="sync">เฉพาะเครื่องนี้</button>
+</div></header>
+<nav><div class="wrap" role="tablist">
+<button role="tab" data-tab="form" aria-selected="true">บันทึก</button>
+<button role="tab" data-tab="list" aria-selected="false">รายการ</button>
+<button role="tab" data-tab="con" aria-selected="false">Consult</button>
+<button role="tab" data-tab="sum" aria-selected="false">สรุป</button>
+</div></nav>
+<main class="wrap">
+<div id="warn" hidden>เบราว์เซอร์นี้เก็บข้อมูลถาวรไม่ได้ ข้อมูลจะหายเมื่อปิดหน้า</div>
+
+<section id="t-form">
+<p class="err" id="err" role="alert" hidden></p>
+<div class="card top">
+<div><label for="date">วันที่ส่ง</label><input type="date" id="date"></div>
+<div><label for="time">เวลา</label><input type="time" id="time"></div>
+<div class="full half"><div class="lb">เวร</div><div class="row seg" id="shift"></div></div>
+<div class="full bedbox"><div class="lb">เตียง</div><div class="beds" id="beds"></div></div>
+<div class="full half"><div class="pt"><div><label for="pname">ชื่อผู้ป่วย</label><input id="pname" autocomplete="off"></div><div><label for="hn">HN</label><input id="hn" inputmode="numeric" autocomplete="off"></div></div><p id="pinfo" role="status">เลือกเตียงแล้วชื่อและ HN จะขึ้นเอง</p></div>
+<div class="full"><label for="sender">ผู้ส่ง</label><select id="sender"></select><input id="sender2" autocomplete="off" placeholder="พิมพ์ชื่อผู้ส่ง" aria-label="ชื่อผู้ส่งอื่น" style="margin-top:8px" hidden></div>
+</div>
+<div class="card" id="legacy" hidden></div>
+<div class="cats" id="cats"></div>
+<p class="mut">แถบสีหน้ารายการคือสีหลอดหรือภาชนะ ให้ยึดคู่มือห้องแลปของโรงพยาบาลเป็นหลัก</p>
+<div class="card" style="margin-top:12px"><label for="note">หมายเหตุ (ไม่บังคับ)</label><input id="note" autocomplete="off"></div>
+</section>
+
+<section id="t-list" hidden>
+<div class="card top">
+<div><label for="fdate">วันที่</label><input type="date" id="fdate"></div>
+<div><label for="fshift">เวร</label><select id="fshift"><option value="">ทุกเวร</option></select></div>
+<div class="full half"><label for="q">ค้นหาในวันที่เลือก (ไม่เลือกวันที่ = ค้นทุกวัน)</label><input id="q" type="search" placeholder="ชื่อ HN ผู้ส่ง หรือชื่อแลป"></div>
+</div>
+<p class="mut" id="lcount"></p>
+<div id="list"></div>
+</section>
+
+<section id="t-con" hidden>
+<div class="card"><div class="lb">เลือกเตียง (ไม่เลือก = ทุกเตียง)</div><div class="beds" id="cbeds"></div></div>
+<p class="mut" id="ccount"></p>
+<div id="clist"></div>
+<button id="cmore" style="width:100%" hidden>ดูเพิ่ม</button>
+</section>
+
+<section id="t-sum" hidden>
+<div class="card top">
+<div><label for="month">เดือน</label><input type="month" id="month"></div>
+<div style="align-self:end"><button class="pri" id="xls" style="width:100%">ส่งออก Excel</button></div>
+</div>
+<div class="sums"><div class="card" id="sitems"></div><div class="card" id="ssend"></div></div>
+</section>
+</main>
+
+<div class="bar" id="bar"><div class="wrap"><div style="flex:1"><div id="tubes"></div><div id="picked"></div></div><button id="cancel" hidden>ยกเลิกแก้ไข</button><button class="pri" id="save">บันทึก</button></div></div>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="ddel"><h2>ลบรายการนี้?</h2><p id="dtext"></p><div class="row"><button id="dno">ไม่ลบ</button><button class="del" id="dyes">ลบ</button></div></dialog>
+<dialog id="dph"><h2>รูปใบ consult</h2><p class="mut" style="margin:0 0 8px">แตะรูปเพื่อขยาย</p><div id="phbox"></div><div class="row"><button id="phno">ปิด</button></div></dialog>
+<dialog id="dset"><h2>เชื่อม Google Sheet</h2>
+<p class="mut">ตั้งครั้งเดียวต่อเครื่อง ทุกเครื่องที่ใช้ลิงก์และรหัสเดียวกันจะเห็นข้อมูลชุดเดียวกัน</p>
+<label for="surl">ลิงก์ Web app (ลงท้าย /exec)</label><input id="surl" inputmode="url" autocomplete="off">
+<label for="skey">รหัสของวอร์ด</label><input id="skey" type="password" autocomplete="off">
+<p class="mut" id="sinfo"></p>
+<div class="row"><button id="sno">ปิด</button><button class="pri" id="syes">เชื่อมต่อ</button></div></dialog>
+
+<script>
+'use strict';
+/* ใส่ลิงก์ Web app ตรงนี้ได้ จะได้ไม่ต้องวางทุกเครื่อง (ห้ามใส่รหัสวอร์ดในไฟล์นี้ เพราะไฟล์บน GitHub เปิดดูได้) */
+const DEFAULT_URL = '';
+
+/* ระบบลงทะเบียนผู้ป่วย RCU1 (อ่านอย่างเดียว ลิงก์เดียวกับหน้า assign / shift) */
+const REG_URL = 'https://script.google.com/macros/s/AKfycbz67llALRKtVGJwVew6PKmVynCO6tibYGh4T5eiBdYHfabp4TStZ9ODHfDOCDc89zU6/exec';
+
+/* รายการแลป: แก้ เพิ่ม ลด ได้ที่นี่ */
+const CATS = [
+ ['blood','ธนาคารเลือด',['จองเลือด','ตามเลือด','คืนเลือด'],0],
+ ['xray','เอกซเรย์',['ส่ง CXR','CT','MRI','U/S'],1],
+ ['hema','โลหิต',['CBC','Coag'],1],
+ ['chem','เคมี',['Blood Sugar','HbA1C','BUN','Cr','Elyte','Cal','Phos','Mag','ABG','VBG','L-Lactate','LDH','CPK','Iron','TIBC','Ferritin','Cortisol','Trop-I','LFT','Lipid Profile','LDL','HDL','Body Fluid'],1],
+ ['micro','จุลชีวะ',['Sputum','Blood (Hemoculture)','Urine','Stool','CSF','Pleural fluid','Pus / Wound'],1],
+ ['scope','จุลทรรศน์',['UA','UC','Cell Diff','Cell Count','Stool'],1],
+ ['immu','อิมมูโน',['HIV','Anti HBs','Anti HCV','CRP Full Range','CRP High Sensitivity','Melioid titer','Leptospirosis IgG/IgM','Procalcitonin','HBsAg','Anti-HBc','Syphilis (VDRL/RPR)','Dengue NS1 Ag','Dengue IgG/IgM','Scrub typhus IgG/IgM','Cryptococcal Ag','Galactomannan','TSH','Free T3','Free T4','ANA','Anti-dsDNA','ANCA','C3','C4'],1],
+ ['cons','CONSULT',['PM&R','PT','CVT','Gen Sx','Uro','Plastic Sx','ENT','Intervention','Ortho'],0]
+];
+const OTHER = 'อื่น ๆ';
+/* ผู้ส่ง */
+const SENDERS = ['ยุพาพร','วนิดา','แวววิไล','ดวงกมล','ชนะชัย','สุภชัย','จันทิมา'];
+/* ชื่อที่แสดง (ตัวย่อใน CATS ใช้เป็นรหัสเก็บข้อมูล ไม่ควรเปลี่ยน ให้เปลี่ยนที่นี่แทน) */
+const FULL = { 'scope|Stool': 'Stool Exam', 'micro|Stool': 'Stool C/S', 'micro|Urine': 'UC', 'micro|Blood (Hemoculture)': 'Hemoculture', 'ส่ง CXR': 'CXR', 'HbA1C': 'Hemoglobin A1c (HbA1c)', 'BUN': 'Blood Urea Nitrogen (BUN)', 'Cr': 'Creatinine (Cr)', 'Elyte': 'Electrolytes (Elyte)', 'Cal': 'Calcium (Ca)', 'Phos': 'Phosphorus (PO4)', 'Mag': 'Magnesium (Mg)', 'ABG': 'Arterial Blood Gas (ABG)', 'VBG': 'Venous Blood Gas (VBG)', 'LDH': 'Lactate Dehydrogenase (LDH)', 'CPK': 'Creatine Phosphokinase (CPK)', 'TIBC': 'Total Iron Binding Capacity (TIBC)', 'Trop-I': 'Troponin I (Trop-I)', 'LFT': 'Liver Function Test (LFT)', 'LDL': 'Low-Density Lipoprotein Cholesterol (LDL)', 'HDL': 'High-Density Lipoprotein Cholesterol (HDL)' };
+/* รายการย่อย: ขึ้นเมื่อติ๊กรายการหลัก  ask=หัวข้อ  opts=ตัวเลือก  req=บังคับเลือก  unit=มีช่องจำนวน */
+const PRODUCTS = ['PRC','LPRC','LDPRC','FFP','Cryoprecipitate','Platelet concentrate (PC)','LPPC','Single donor platelet (SDP)',OTHER];
+const CULTURE = { ask: 'ตรวจอะไร', req: 1, opts: ['C/S','G/S','Culture T.B.','AFB','M AFB',OTHER] };
+const FLUID = { ask: 'สิ่งส่งตรวจ', req: 1, opts: ['CSF','Pleural fluid',OTHER] };
+const SUBS = {
+ 'blood|จองเลือด': { ask: 'ชนิดและจำนวน', req: 1, unit: 'ถุง', opts: PRODUCTS },
+ 'blood|ตามเลือด': { ask: 'ชนิดและจำนวน (นับเข้าหัตถการให้เอง)', req: 1, unit: 'ถุง', opts: PRODUCTS },
+ 'blood|จองเลือด/ตามเลือด': {   /* แบบเดิม ใช้แสดงบันทึกเก่าเท่านั้น */ ask: 'ชนิดและจำนวน', req: 1, unit: 'ถุง', opts: PRODUCTS },
+ 'blood|คืนเลือด': { ask: 'ชนิดและจำนวน', req: 1, unit: 'ถุง', opts: PRODUCTS },
+ 'chem|Body Fluid': { ask: 'เลือกเพิ่ม', opts: ['Protein','Sugar','ADA'] },
+ 'scope|Cell Diff': FLUID, 'scope|Cell Count': FLUID
+};
+for (const n of [...CATS.find(c => c[0] === 'micro')[2], OTHER]) SUBS['micro|' + n] = CULTURE;
+/* รายการที่ติ๊กครั้งเดียวจบ ไม่มีรายการย่อย */
+const SINGLE = ['micro|Stool','micro|Urine','micro|Blood (Hemoculture)'];
+for (const k of SINGLE) delete SUBS[k];
+const norm = a => a.filter(k => !SINGLE.some(p => k === p + ': C/S' && a.includes(p)));   // บันทึกรุ่นก่อน
+/* รายการที่มีช่องจำนวนในตัว */
+const COUNT = { 'micro|Blood (Hemoculture)': 'ขวด' };
+/* สีหลอด: ตามแนวทั่วไป ให้ตรวจกับห้องแลปของโรงพยาบาล แล้วแก้ที่นี่ (ใส่ชื่อหมวด = ทั้งหมวด, ใส่ หมวด|รายการ = เฉพาะรายการ, '' = ไม่แสดง) */
+const TUBES = { blue: ['ฟ้า','#62c8ff'], red: ['แดง','#ff5c5c'], green: ['เขียว','#3ecf7a'], purple: ['ม่วง','#b98aff'], gray: ['เทา','#b9c0cb'], yellow: ['เหลือง','#ffd84d'], ua: ['UA เหลือง','#ffd84d'], sputum: ['Sputum เขียวอ่อน','#a4e88f'], uc: ['UC เขียวเข้ม','#168a4a'], stool: ['Stool Exam ชมพู','#ff8fce'], stoolcs: ['Stool C/S แดง','#ff5c5c'], syr: ['ไซริงค์ Heparin','#ffffff'] };
+const TUBE = { chem: 'red', immu: 'yellow', 'scope|UA': 'ua', 'scope|UC': 'uc', 'scope|Stool': 'stool', 'micro|Stool': 'stoolcs', 'micro|Urine': 'uc', 'micro|Sputum': 'sputum', 'hema|CBC': 'purple', 'hema|Coag': 'blue', 'chem|HbA1C': 'purple', 'chem|Blood Sugar': 'gray', 'chem|L-Lactate': 'gray', 'chem|ABG': 'syr', 'chem|VBG': 'syr', 'chem|Body Fluid': '' };
+const SHIFTS = ['ดึก','เช้า','บ่าย'];           // ดึก 00-08, เช้า 08-16, บ่าย 16-24
+const BEDS = 8;
+const fullOf = (n, id) => FULL[id + '|' + n] || FULL[n] || n;
+const subKey = (id, n, x) => id + '|' + n + ': ' + x;
+const sc = x => 's' + SHIFTS.indexOf(x);
+
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const p2 = n => String(n).padStart(2, '0');
+const today = (d = new Date()) => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const nowT = (d = new Date()) => p2(d.getHours()) + ':' + p2(d.getMinutes());
+const shiftOf = t => SHIFTS[Math.floor(+t.slice(0, 2) / 8)] || SHIFTS[0];
+const thDate = s => { const [y, m, d] = String(s).split('-'); return +d + '/' + +m + '/' + (+y + 543); };
+
+/* ---------- ที่เก็บข้อมูล: หนึ่งรายการต่อหนึ่ง key ไม่เขียนทับกัน ---------- */
+const PRE = 'rcu1lab:';
+let store;
+try { localStorage.setItem(PRE + 't', '1'); localStorage.removeItem(PRE + 't'); store = localStorage; }
+catch (e) {
+  const m = new Map();
+  store = { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, v); }, removeItem: k => { m.delete(k); }, key: i => [...m.keys()][i], get length() { return m.size; } };
+  $('warn').hidden = false;
+}
+const recs = new Map();
+function loadAll() {
+  recs.clear();
+  for (let i = 0; i < store.length; i++) {
+    const k = store.key(i);
+    if (k && k.startsWith(PRE + 'r:')) try { const r = JSON.parse(store.getItem(k)); if (r && r.id) recs.set(r.id, r); } catch (e) {}
+  }
+}
+function put(r) { store.setItem(PRE + 'r:' + r.id, JSON.stringify(r)); recs.set(r.id, r); }
+const cfg = k => store.getItem(PRE + 'c:' + k) || '';
+const setCfg = (k, v) => store.setItem(PRE + 'c:' + k, v);
+const live = () => [...recs.values()].filter(r => !r.deleted);
+const pend = () => [...recs.values()].filter(r => r._p);
+
+/* ---------- ชื่อและ HN จากระบบลงทะเบียน (อ่านอย่างเดียว เก็บในหน่วยความจำ ไม่บันทึกลงเครื่อง) ---------- */
+let reg = null, regFail = false, regAt = 0, regBusy = false;
+function pinfo(t, bad) { $('pinfo').textContent = t; $('pinfo').className = bad ? 'bad' : ''; }
+async function loadReg() {
+  if (regBusy || Date.now() - regAt < 10000) return;
+  regBusy = true;
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+  try {
+    const j = await (await fetch(REG_URL + '?action=load&t=' + Date.now(), { signal: c.signal })).json();
+    if (!j || !j.ok || !Array.isArray(j.patients)) throw 0;
+    reg = {};
+    for (const p of j.patients) if (p.status === 'admitted') { const b = String(p.bed || '').replace(/\D/g, ''); if (b) reg[b] = { name: String(p.name || '').trim(), hn: String(p.hn || '').trim() }; }
+    regFail = false; regAt = Date.now();
+  } catch (e) { regFail = true; }
+  clearTimeout(t); regBusy = false; fillPt();
+}
+function fillPt() {
+  if (!F.fill) return;
+  if (!F.bed) { pinfo('เลือกเตียงแล้วชื่อและ HN จะขึ้นเอง'); return; }
+  if (regFail) { $('pname').value = $('hn').value = ''; pinfo('ดึงจากระบบลงทะเบียนไม่ได้ พิมพ์เองได้', 1); return; }
+  if (!reg) { pinfo('กำลังดึงจากระบบลงทะเบียน...'); return; }
+  const p = reg[F.bed];
+  $('pname').value = p ? p.name : ''; $('hn').value = p ? p.hn : '';
+  p ? pinfo('ผู้ป่วยที่นอนเตียง ' + F.bed + ' ตอนนี้ ตามระบบลงทะเบียน') : pinfo('เตียง ' + F.bed + ' ไม่มีผู้ป่วยในระบบลงทะเบียน', 1);
+}
+
+/* ---------- รูปใบ consult: ย่อแล้วเก็บใน IndexedDB (up: -1 ร่าง, 0 รอส่ง, 1 ส่งแล้ว) ---------- */
+let idb;
+function db() {
+  return idb || (idb = new Promise((ok, no) => {
+    const q = indexedDB.open('rcu1lab', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('photo', { keyPath: 'id' });
+    q.onsuccess = () => ok(q.result); q.onerror = () => { idb = null; no(q.error); };
+  }));
+}
+async function ph(mode, fn) {
+  const d = await db();
+  return new Promise((ok, no) => { const t = d.transaction('photo', mode), q = fn(t.objectStore('photo')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); });
+}
+const phGet = id => ph('readonly', s => s.get(id));
+const phPut = o => ph('readwrite', s => s.put(o));
+const phAll = () => ph('readonly', s => s.getAll()).catch(() => []);
+let phWait = 0;
+async function countPh() { phWait = (await phAll()).filter(p => p.up === 0).length; status(); }
+async function shrink(file) {
+  const u = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.src = u; await im.decode();
+    const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', .78);
+  } finally { URL.revokeObjectURL(u); }
+}
+async function getPhoto(id) {
+  const p = await phGet(id).catch(() => null); if (p) return p.data;
+  if (!cfg('url')) throw new Error('ไม่มีรูปนี้ในเครื่อง');
+  const j = await (await fetch(cfg('url'), { method: 'POST', body: JSON.stringify({ key: cfg('key'), action: 'getPhoto', id }) })).json();
+  if (!j.ok || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(j.data)) throw new Error(j.error || 'โหลดรูปไม่ได้');
+  phPut({ id, data: j.data, up: 1, t: Date.now() }).catch(() => {});
+  return j.data;
+}
+async function showPhotos(ids) {
+  $('phbox').innerHTML = ids.map((_, i) => `<p class="mut" id="ph${i}">กำลังโหลดรูป...</p>`).join(''); $('dph').showModal();
+  ids.forEach(async (id, i) => {
+    const el = $('ph' + i);
+    try { const im = new Image(); im.alt = 'ใบ consult รูปที่ ' + (i + 1); im.src = await getPhoto(id); el.replaceWith(im); }
+    catch (e) { el.textContent = 'รูปที่ ' + (i + 1) + ': ' + (e.message || 'โหลดไม่ได้'); }
+  });
+}
+$('phbox').onclick = e => { if (e.target.tagName === 'IMG') e.target.classList.toggle('big'); };
+$('phno').onclick = () => $('dph').close();
+
+/* ---------- ฟอร์ม ---------- */
+let F, editId = null;
+const blank = () => ({ auto: true, fill: false, shift: '', bed: '', sel: new Set(), others: {}, qty: {}, photos: [] });
+const key = (c, n) => c + '|' + n;
+F = blank();
+
+$('shift').innerHTML = SHIFTS.map(s => `<button type="button" class="${sc(s)}" data-s="${s}">${s}</button>`).join('');
+$('fshift').innerHTML += SHIFTS.map(s => `<option>${s}</option>`).join('');
+$('sender').innerHTML = '<option value="">เลือกผู้ส่ง</option>' + [...SENDERS, OTHER].map(s => `<option>${s}</option>`).join('');
+$('beds').innerHTML = Array.from({ length: BEDS }, (_, i) => `<button type="button" data-b="${i + 1}" aria-label="เตียง ${i + 1}">${i + 1}</button>`).join('');
+
+const tubeOf = (id, n) => n === OTHER ? '' : TUBE[key(id, n)] ?? TUBE[id] ?? '';
+const opt = (k, t, tb) => `<button type="button" data-k="${esc(k)}"${tb ? ` class="tb" style="--t:${TUBES[tb][1]}"` : ''}><span>${esc(t)}</span></button>`;
+const txt = (k, h) => `<input data-o="${esc(k)}" placeholder="${h}" aria-label="${h}" autocomplete="off" hidden>`;
+const step = (q, u, name) => `<div class="st" data-st="${esc(q)}" data-u="${u}" hidden><button type="button" data-q="${esc(q)}" data-v="-1" aria-label="ลด ${esc(name)}">−</button><b></b><button type="button" data-q="${esc(q)}" data-v="1" aria-label="เพิ่ม ${esc(name)}">+</button></div>`;
+function itemHtml(id, n) {
+  const k = key(id, n), S = SUBS[k];
+  let h = opt(k, fullOf(n, id), tubeOf(id, n));
+  if (COUNT[k]) h = `<div class="sb">${h}${step(k, COUNT[k], fullOf(n, id))}</div>`;
+  if (n === OTHER) h += txt(id, S ? 'ระบุสิ่งส่งตรวจ' : 'ระบุรายการอื่น');
+  if (S) h += `<div class="sub" data-p="${esc(k)}" hidden><div class="mut">${S.ask}</div>${S.opts.map(x => { const q = subKey(id, n, x); return `<div class="sb">${opt(q, x)}${S.unit ? step(q, S.unit, x) : ''}</div>${x === OTHER ? txt(q, 'ระบุ') : ''}`; }).join('')}</div>`;
+  return h;
+}
+$('cats').innerHTML = CATS.map(([id, name, items, oth]) => `<div class="card"><h2><button type="button" class="hd" data-h="${id}" aria-expanded="false" aria-controls="b-${id}"><span>${name}</span><em></em></button></h2><div class="body" id="b-${id}" hidden>${[...items, ...(oth ? [OTHER] : [])].map(n => itemHtml(id, n)).join('')}${id === 'cons' ? `<div class="sub ph"><div class="mut">แนบรูปใบ consult</div><div class="row"><label class="btn">ถ่ายรูป<input type="file" id="cam" accept="image/*" capture="environment"></label><label class="btn">เลือกรูป<input type="file" id="pick" accept="image/*" multiple></label></div><div class="row" id="thumbs"></div></div>` : ''}</div></div>`).join('');
+const known = new Set([...document.querySelectorAll('#cats [data-k]')].map(b => b.dataset.k));
+function openCat(id, on) { $('b-' + id).hidden = !on; document.querySelector(`[data-h="${id}"]`).setAttribute('aria-expanded', on); }
+
+/* รวมรายการที่เลือกเป็น {c หมวด, n ชื่อเต็ม, o ข้อความอื่น ๆ, subs:[{n, t ข้อความ, q จำนวน}]} ตามลำดับในใบ */
+function itemsOf(r) {
+  const out = [], has = new Set(norm(r.items || [])), O = r.others || {}, Q = r.qty || {};
+  for (const [id, name, items] of CATS) for (const n of [...(id === 'blood' ? ['จองเลือด/ตามเลือด'] : []), ...items, OTHER]) {
+    const k = key(id, n), S = SUBS[k]; if (!has.delete(k)) continue;
+    const subs = [];
+    if (S) for (const x of S.opts) { const q = subKey(id, n, x); if (has.delete(q)) subs.push({ n: x, q: S.unit ? Q[q] || 1 : 0, t: (x === OTHER && O[q] || x) + (S.unit ? ' ' + (Q[q] || 1) + ' ' + S.unit : '') }); }
+    out.push({ c: name, n: fullOf(n, id), o: n === OTHER ? O[id] || '' : '', q: COUNT[k] && Q[k] || 0, u: COUNT[k], subs });
+  }
+  for (const k of has) { const i = k.indexOf('|'); out.push({ c: (CATS.find(c => c[0] === k.slice(0, i)) || [, 'ไม่ระบุหมวด'])[1], n: fullOf(k.slice(i + 1), k.slice(0, i)), o: '', subs: [] }); }
+  return out;
+}
+const label = x => (x.o || x.n) + (x.q ? ' ' + x.q + ' ' + x.u : '') + (x.subs.length ? ' (' + x.subs.map(s => s.t).join(', ') + ')' : '');
+function summary(r) {
+  const g = new Map();
+  for (const x of itemsOf(r)) g.has(x.c) ? g.get(x.c).push(label(x)) : g.set(x.c, [label(x)]);
+  return [...g];
+}
+
+/* ร่างของฟอร์ม: กันข้อมูลหายถ้ามือถือปิดหน้าเว็บตอนเปิดกล้อง */
+const FIELDS = ['date', 'time', 'pname', 'hn', 'sender', 'sender2', 'note'];
+let booted = false;
+function draft() {
+  if (!booted) return;
+  try { sessionStorage.setItem(PRE + 'draft', JSON.stringify({ F: { ...F, sel: [...F.sel] }, editId, v: FIELDS.map(i => $(i).value) })); } catch (e) {}
+}
+function undraft() {
+  try {
+    const d = JSON.parse(sessionStorage.getItem(PRE + 'draft')); if (!d) return;
+    if (d.editId && !recs.has(d.editId)) return;
+    F = { ...blank(), ...d.F, sel: new Set(d.F.sel) }; editId = d.editId; FIELDS.forEach((f, i) => { $(f).value = d.v[i]; });
+    for (const c of CATS) openCat(c[0], [...F.sel].some(k => k.startsWith(c[0] + '|')) || (c[0] === 'cons' && F.photos.length > 0));
+    drawForm(); drawThumbs(); if (F.fill) fillPt();
+  } catch (e) {}
+}
+
+function drawForm() {
+  if (F.auto) { $('date').value = today(); $('time').value = nowT(); F.shift = shiftOf($('time').value); }
+  for (const b of $('shift').children) b.setAttribute('aria-pressed', b.dataset.s === F.shift);
+  for (const b of $('beds').children) b.setAttribute('aria-pressed', b.dataset.b === F.bed);
+  for (const b of $('cats').querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', F.sel.has(b.dataset.k));
+  for (const d of $('cats').querySelectorAll('[data-p]')) d.hidden = !F.sel.has(d.dataset.p);
+  for (const d of $('cats').querySelectorAll('[data-st]')) { d.hidden = !F.sel.has(d.dataset.st); d.querySelector('b').textContent = (F.qty[d.dataset.st] || 1) + ' ' + d.dataset.u; }
+  for (const i of $('cats').querySelectorAll('[data-o]')) { const k = i.dataset.o; i.hidden = !F.sel.has(k.includes('|') ? k : key(k, OTHER)); const v = F.others[k] || ''; if (i.value !== v) i.value = v; }
+  for (const [id, , items] of CATS) document.querySelector(`[data-h="${id}"] em`).textContent = [...items, OTHER].filter(n => F.sel.has(key(id, n))).length || '';
+  const old = [...F.sel].filter(k => !known.has(k));
+  $('legacy').hidden = !old.length;
+  $('legacy').innerHTML = old.length ? '<div class="lb">รายการแบบเดิม แตะเพื่อเอาออก</div><div class="row">' + old.map(k => `<button type="button" data-x="${esc(k)}">${esc(k.slice(k.indexOf('|') + 1))} ×</button>`).join('') + '</div>' : '';
+  $('sender2').hidden = $('sender').value !== OTHER;
+  const it = itemsOf({ items: [...F.sel], others: F.others, qty: F.qty });
+  $('picked').textContent = it.length ? 'เลือก ' + it.length + ' รายการ: ' + it.map(label).join(', ') : 'ยังไม่ได้เลือกรายการ';
+  const tb = new Set(); for (const [id, , items] of CATS) for (const n of items) if (F.sel.has(key(id, n)) && tubeOf(id, n)) tb.add(tubeOf(id, n));
+  $('tubes').innerHTML = Object.keys(TUBES).filter(t => tb.has(t)).map(t => `<span style="--t:${TUBES[t][1]}">${TUBES[t][0]}</span>`).join('');
+  $('save').textContent = editId ? 'บันทึกการแก้ไข' : 'บันทึก';
+  $('cancel').hidden = !editId;
+  draft();
+}
+async function drawThumbs() {
+  const ids = F.photos, a = await Promise.all(ids.map(id => getPhoto(id).catch(() => '')));
+  if (ids !== F.photos) return;
+  $('thumbs').innerHTML = ids.map((id, i) => `<div class="th">${a[i] ? `<img src="${a[i]}" alt="รูปที่ ${i + 1}" data-v1="${esc(id)}">` : 'โหลดรูปไม่ได้'}<button type="button" data-rm="${esc(id)}">เอาออก</button></div>`).join('');
+}
+function setSender(n) { const o = n && !SENDERS.includes(n); $('sender').value = o ? OTHER : n; $('sender2').value = o ? n : ''; }
+const slot = () => today() + shiftOf(nowT());
+function reset() {
+  editId = null; F = blank(); $('hn').value = $('pname').value = $('note').value = ''; pinfo('เลือกเตียงแล้วชื่อและ HN จะขึ้นเอง');
+  for (const c of CATS) openCat(c[0], false);
+  setSender(cfg('slot') === slot() ? cfg('sender') : '');       // จำผู้ส่งเฉพาะในเวรเดียวกัน
+  $('thumbs').innerHTML = ''; $('err').hidden = true; drawForm();
+}
+$('shift').onclick = e => { const s = e.target.dataset.s; if (s) { F.auto = false; F.shift = s; drawForm(); } };
+$('beds').onclick = e => { const b = e.target.dataset.b; if (b) { F.bed = F.bed === b ? '' : b; $('hn').value = $('pname').value = ''; F.fill = true; drawForm(); fillPt(); if (F.bed) loadReg(); } };
+$('hn').oninput = $('pname').oninput = () => { F.fill = false; draft(); };
+$('note').oninput = $('sender2').oninput = draft;
+$('sender').onchange = () => { drawForm(); if ($('sender').value === OTHER) $('sender2').focus(); };
+$('legacy').onclick = e => { if (e.target.dataset.x) { F.sel.delete(e.target.dataset.x); drawForm(); } };
+$('cats').onclick = e => {
+  const at = a => e.target.closest('[data-' + a + ']');
+  let b;
+  if ((b = at('h'))) { openCat(b.dataset.h, $('b-' + b.dataset.h).hidden); return; }
+  if ((b = at('q'))) { const q = b.dataset.q; F.qty[q] = Math.min(50, Math.max(1, (F.qty[q] || 1) + +b.dataset.v)); drawForm(); return; }
+  if ((b = at('rm'))) { F.photos = F.photos.filter(x => x !== b.dataset.rm); drawForm(); drawThumbs(); return; }
+  if ((b = at('v1'))) { showPhotos([b.dataset.v1]); return; }
+  if (!(b = at('k'))) return;
+  const k = b.dataset.k;
+  if (F.sel.has(k)) { F.sel.delete(k); for (const x of [...F.sel]) if (x.startsWith(k + ': ')) F.sel.delete(x); } else { F.sel.add(k); if (COUNT[k] && !F.qty[k]) F.qty[k] = 1; }
+  drawForm();
+  if (k.endsWith(OTHER) && F.sel.has(k)) { const i = [...$('cats').querySelectorAll('[data-o]')].find(i => i.dataset.o === k || key(i.dataset.o, OTHER) === k); if (i) i.focus(); }
+};
+$('cats').oninput = e => { if (e.target.dataset.o) { F.others[e.target.dataset.o] = e.target.value; drawForm(); } };
+async function addPhotos(e) {
+  const fs = [...e.target.files]; e.target.value = '';
+  const own = F;
+  for (const f of fs) {
+    if (own.photos.length >= 5) { toast('แนบได้ไม่เกิน 5 รูป', 1); break; }
+    try { const id = 'p' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); await phPut({ id, data: await shrink(f), up: -1, t: Date.now() }); own.photos = [...own.photos, id]; }
+    catch (x) { toast('แนบรูปไม่สำเร็จ ลองใหม่อีกครั้ง', 1); }
+  }
+  if (own === F) { drawForm(); drawThumbs(); }
+}
+$('cam').onchange = $('pick').onchange = addPhotos;
+$('date').onchange = () => { F.auto = false; drawForm(); };
+$('time').onchange = () => { F.auto = false; if ($('time').value) F.shift = shiftOf($('time').value); drawForm(); };
+$('cancel').onclick = () => { reset(); show('list'); };
+
+$('save').onclick = async () => {
+  if (F.auto) drawForm();                       // ประทับเวลาตอนกดบันทึก
+  const sender = ($('sender').value === OTHER ? $('sender2').value : $('sender').value).trim().replace(/\s+/g, ' ');
+  const miss = [], others = {}, qty = {};
+  if (!$('date').value) miss.push('วันที่');
+  if (!$('time').value) miss.push('เวลา');
+  if (!F.bed) miss.push('เตียง');
+  if (!sender) miss.push('ผู้ส่ง');
+  if (!F.sel.size) miss.push('รายการที่ส่ง');
+  for (const [id, name, items] of CATS) for (const n of [...items, OTHER]) {
+    const k = key(id, n), S = SUBS[k]; if (!F.sel.has(k)) continue;
+    if (n === OTHER && !(others[id] = (F.others[id] || '').trim())) miss.push('ชื่อรายการอื่นของ' + name);
+    if (COUNT[k]) qty[k] = F.qty[k] || 1;
+    if (!S) continue;
+    const on = S.opts.filter(x => F.sel.has(subKey(id, n, x)));
+    if (S.req && ![...F.sel].some(x => x.startsWith(k + ': '))) miss.push(S.ask + ' ของ ' + fullOf(n, id));
+    for (const x of on) { const q = subKey(id, n, x); if (S.unit) qty[q] = F.qty[q] || 1; if (x === OTHER && !(others[q] = (F.others[q] || '').trim())) miss.push('รายการอื่นของ ' + fullOf(n, id)); }
+  }
+  for (const k of F.sel) if (!known.has(k)) { if (F.qty[k]) qty[k] = F.qty[k]; if (F.others[k]) others[k] = F.others[k]; }   // รายการแบบเดิม: คงจำนวนไว้
+  if (miss.length) { $('err').textContent = 'ยังไม่ได้ใส่: ' + miss.join(', '); $('err').hidden = false; scrollTo(0, 0); return; }
+  const old = editId && recs.get(editId);
+  const r = { id: old ? old.id : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10),
+    date: $('date').value, time: $('time').value, shift: F.shift, bed: F.bed, name: $('pname').value.trim(), hn: $('hn').value.trim(), sender,
+    items: [...F.sel], others, qty, photos: F.photos, note: $('note').value.trim(),
+    updatedAt: Math.max(Date.now(), old ? old.updatedAt + 1 : 0), deleted: false, _p: 1 };
+  r.text = summary(r).map(([c, n]) => c + ': ' + n.join(', ')).join(' | ');
+  $('save').disabled = true;
+  try {
+    for (const id of r.photos) { const p = await phGet(id); if (p && p.up < 0) await phPut({ ...p, up: 0 }); }
+    put(r); setCfg('sender', sender); setCfg('slot', slot());
+  } catch (e) { toast('บันทึกไม่สำเร็จ พื้นที่ในเครื่องอาจเต็ม', 1); return; }
+  finally { $('save').disabled = false; }
+  const ed = !!old; reset(); countPh(); toast(ed ? 'แก้ไขแล้ว' : 'บันทึกแล้ว เตียง ' + r.bed + ' เวร' + r.shift);
+  if (ed) show('list'); else scrollTo(0, 0);
+  sync();
+};
+
+/* ---------- รายการ ---------- */
+const byTime = (a, b) => (b.date + b.time).localeCompare(a.date + a.time) || b.updatedAt - a.updatedAt;
+function drawList() {
+  const d = $('fdate').value, s = $('fshift').value, q = $('q').value.trim().toLowerCase();
+  const a = live().filter(r => (!d || r.date === d) && (!s || r.shift === s) && (!q || [r.name, r.hn, r.sender, r.note, ...itemsOf(r).map(label)].join(' ').toLowerCase().includes(q))).sort(byTime);
+  $('lcount').textContent = a.length ? a.length + ' รายการ' + (a.length > 200 ? ' (แสดง 200 ล่าสุด)' : '') : 'ไม่มีบันทึกตามที่เลือก';
+  $('list').innerHTML = a.slice(0, 200).map(r => `<div class="card rec ${sc(r.shift)}"><div><b>เตียง ${esc(r.bed)}</b> ${r.name ? esc(r.name) + ' ' : ''}${r.hn ? 'HN ' + esc(r.hn) : ''} <span class="tag">เวร${esc(r.shift)}</span></div><div class="m">${esc(thDate(r.date))} ${esc(r.time)} น. ผู้ส่ง ${esc(r.sender)}${r._p && cfg('url') ? ' (รอซิงค์)' : ''}</div>${summary(r).map(([c, n]) => `<p><span class="mut">${esc(c)}:</span> ${esc(n.join(', '))}</p>`).join('')}${r.note ? `<p class="mut">หมายเหตุ: ${esc(r.note)}</p>` : ''}<div class="row">${r.photos && r.photos.length ? `<button data-ph="${esc(r.id)}">ดูรูป (${r.photos.length})</button>` : ''}<button data-e="${esc(r.id)}">แก้ไข</button><button data-d="${esc(r.id)}">ลบ</button></div></div>`).join('');
+}
+$('fdate').onchange = $('fshift').onchange = $('q').oninput = drawList;
+let delId;
+$('list').onclick = e => {
+  const { e: ed, d } = e.target.dataset;
+  if (e.target.dataset.ph) showPhotos(recs.get(e.target.dataset.ph).photos);
+  if (ed) {
+    const r = recs.get(ed); if (!r) return;
+    reset(); editId = ed; F = { ...blank(), auto: false, shift: r.shift, bed: String(r.bed), sel: new Set(norm(r.items)), others: { ...r.others }, qty: { ...r.qty }, photos: r.photos || [] };
+    for (const [k, v] of Object.entries({ date: r.date, time: r.time, pname: r.name, hn: r.hn, note: r.note })) $(k).value = v || '';
+    setSender(r.sender);
+    for (const c of CATS) openCat(c[0], r.items.some(k => k.startsWith(c[0] + '|')));
+    pinfo('ชื่อและ HN ตามที่บันทึกไว้เดิม'); drawForm(); drawThumbs(); show('form');
+  }
+  if (d) { const r = recs.get(d); delId = d; $('dtext').textContent = 'เตียง ' + r.bed + ' ' + (r.name || '') + ' ' + thDate(r.date) + ' ' + r.time + ' น. ' + itemsOf(r).map(label).join(', '); $('ddel').showModal(); }
+};
+$('dno').onclick = () => $('ddel').close();
+$('dyes').onclick = () => {
+  const r = recs.get(delId); $('ddel').close(); if (!r) return;
+  try { put({ ...r, deleted: true, updatedAt: Math.max(Date.now(), r.updatedAt + 1), _p: 1 }); } catch (e) { toast('ลบไม่สำเร็จ', 1); return; }
+  if (editId === delId) reset();
+  drawList(); status(); toast('ลบแล้ว'); sync();
+};
+
+/* ---------- Consult: เห็นรูปทันที ---------- */
+let cBed = '', cMax = 20, cSeen = null, cWas = '';
+$('cbeds').innerHTML = $('beds').innerHTML;
+$('cbeds').onclick = e => { const b = e.target.dataset.b; if (b) { cBed = cBed === b ? '' : b; cMax = 20; drawCon(); } };
+$('cmore').onclick = () => { cMax += 20; drawCon(); };
+function drawCon() {
+  for (const b of $('cbeds').children) b.setAttribute('aria-pressed', b.dataset.b === cBed);
+  const all = live().filter(r => (!cBed || String(r.bed) === cBed) && ((r.photos || []).length || (r.items || []).some(k => k.startsWith('cons|')))).sort(byTime), a = all.slice(0, cMax);
+  $('ccount').textContent = all.length ? 'Consult ' + all.length + ' ครั้ง ล่าสุดอยู่บนสุด' : 'ยังไม่มี consult' + (cBed ? ' ของเตียง ' + cBed : '');
+  $('cmore').hidden = all.length <= cMax;
+  const now = JSON.stringify(a.map(r => [r.id, r.updatedAt]));
+  if (now === cWas) return;                      // ไม่มีอะไรเปลี่ยน ไม่ต้องโหลดรูปใหม่
+  cWas = now;
+  $('clist').innerHTML = a.map(r => `<div class="card rec ${sc(r.shift)}"><div><b>${esc((summary(r).find(x => x[0] === 'CONSULT') || [, ['ไม่ได้ระบุแผนก']])[1].join(', '))}</b></div><div>เตียง ${esc(r.bed)} ${esc(r.name || '')} ${r.hn ? 'HN ' + esc(r.hn) : ''}</div><div class="m">${esc(thDate(r.date))} ${esc(r.time)} น. เวร${esc(r.shift)} ผู้ส่ง ${esc(r.sender)}</div>${(r.photos || []).length ? `<div class="shots">${r.photos.map((id, i) => `<button type="button" data-shot="${esc(id)}" aria-label="เปิดรูปที่ ${i + 1}">กำลังโหลด...</button>`).join('')}</div>` : '<div class="m">ไม่ได้แนบรูป</div>'}</div>`).join('');
+  if (cSeen) cSeen.disconnect();
+  cSeen = new IntersectionObserver(es => es.forEach(async e => {
+    if (!e.isIntersecting) return;
+    const b = e.target; cSeen.unobserve(b);
+    try { const im = new Image(); im.alt = ''; im.src = await getPhoto(b.dataset.shot); b.replaceChildren(im); }
+    catch (x) { b.textContent = (x.message || 'โหลดรูปไม่ได้') + ' แตะเพื่อลองใหม่'; }
+  }), { rootMargin: '300px' });
+  $('clist').querySelectorAll('[data-shot]').forEach(b => cSeen.observe(b));
+}
+$('clist').onclick = e => {
+  const b = e.target.closest('[data-shot]'); if (!b) return;
+  if (b.querySelector('img')) showPhotos([b.dataset.shot]); else { b.textContent = 'กำลังโหลด...'; cSeen.observe(b); }
+};
+
+/* ---------- สรุป ---------- */
+const inMonth = () => live().filter(r => r.date.startsWith($('month').value || 'x'));
+function tally(a) {
+  const m = new Map();
+  for (const r of a) for (const [c, n, q] of itemsOf(r).flatMap(x => [[x.c, x.n, 1], ...(x.q ? [[x.c, x.n + ': จำนวน' + x.u, x.q]] : []), ...x.subs.map(y => [x.c, x.n + ': ' + y.n + (y.q ? ' (ถุง)' : ''), y.q || 1])])) {
+    const k = c + '|' + n, v = m.get(k) || { c, n, s: [0, 0, 0], t: 0 };
+    const i = SHIFTS.indexOf(r.shift); if (i >= 0) v.s[i] += q; v.t += q; m.set(k, v);
+  }
+  const o = CATS.map(c => c[1]), all = CATS.flatMap(([id, c, items]) => [...items, OTHER].flatMap(n => { const S = SUBS[key(id, n)]; return [c + '|' + fullOf(n, id), ...(COUNT[key(id, n)] ? [c + '|' + fullOf(n, id) + ': จำนวน' + COUNT[key(id, n)]] : []), ...(S ? S.opts.map(x => c + '|' + fullOf(n, id) + ': ' + x + (S.unit ? ' (ถุง)' : '')) : [])]; }));
+  const ord = x => { const i = all.indexOf(x.c + '|' + x.n); return i < 0 ? 9999 : i; };
+  return [...m.values()].sort((x, y) => o.indexOf(x.c) - o.indexOf(y.c) || ord(x) - ord(y));
+}
+function drawSum() {
+  const a = inMonth(), t = tally(a), H = `<tr><th></th>${SHIFTS.map(s => `<th class="${sc(s)}">${s}</th>`).join('')}<th>รวม</th></tr>`;
+  let c = '';
+  $('sitems').innerHTML = `<h2>จำนวนที่ส่ง แยกตามเวร</h2>` + (t.length ? `<table>${H}${t.map(x => (x.c !== c ? `<tr><th colspan="5">${esc(c = x.c)}</th></tr>` : '') + `<tr><td>${esc(x.n)}</td>${x.s.map((n, i) => `<td class="s${i}">${n || '-'}</td>`).join('')}<td><b>${x.t}</b></td></tr>`).join('')}</table>` : '<p class="mut">เดือนนี้ยังไม่มีบันทึก</p>');
+  $('ssend').innerHTML = `<h2>จำนวนครั้งที่บันทึก</h2><table>${SHIFTS.map(s => `<tr><td class="${sc(s)}">เวร${s}</td><td>${a.filter(r => r.shift === s).length}</td></tr>`).join('')}<tr><td><b>รวม</b></td><td><b>${a.length}</b></td></tr></table>`;
+}
+$('month').onchange = drawSum;
+$('xls').onclick = async () => {
+  const a = inMonth().sort((x, y) => -byTime(x, y));
+  if (!a.length) { toast('เดือนนี้ยังไม่มีบันทึก', 1); return; }
+  try {
+    if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+    const wb = XLSX.utils.book_new(), names = CATS.map(c => c[1]);
+    const w1 = XLSX.utils.aoa_to_sheet([['วันที่', 'เวลา', 'เวร', 'เตียง', 'ชื่อผู้ป่วย', 'HN', 'ผู้ส่ง', ...names, 'หมายเหตุ', 'จำนวนรูป'], ...a.map(r => { const g = new Map(summary(r)); return [thDate(r.date), r.time, r.shift, +r.bed || r.bed, r.name || '', r.hn, r.sender, ...names.map(n => (g.get(n) || []).join(', ')), r.note, (r.photos || []).length || '']; })]);
+    w1['!cols'] = [11, 7, 7, 6, 24, 12, 20, ...names.map(() => 22), 24].map(wch => ({ wch }));
+    const w2 = XLSX.utils.aoa_to_sheet([['หมวด', 'รายการ', ...SHIFTS, 'รวม'], ...tally(a).map(x => [x.c, x.n, ...x.s, x.t])]);
+    w2['!cols'] = [16, 36, 8, 8, 8, 8].map(wch => ({ wch }));
+    XLSX.utils.book_append_sheet(wb, w1, 'บันทึกส่งแลป'); XLSX.utils.book_append_sheet(wb, w2, 'สรุป');
+    XLSX.writeFile(wb, 'RCU1-lab-' + $('month').value + '.xlsx');
+  } catch (e) { toast('ส่งออกไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', 1); }
+};
+
+/* ---------- ซิงค์ Google Sheet ---------- */
+let busy = false, again = false, fail = '';
+function status() {
+  const n = pend().length + (cfg('url') ? phWait : 0);
+  $('sync').textContent = !cfg('url') ? 'เฉพาะเครื่องนี้' : fail ? (n ? 'ซิงค์ไม่ได้ ค้าง ' + n : 'ซิงค์ไม่ได้') : n ? 'รอซิงค์ ' + n : '☁️ ซิงค์แล้ว';
+}
+async function sync() {
+  const url = cfg('url'); if (!url) return;
+  if (busy) { again = true; return; }
+  busy = true;
+  try {
+    const out = pend().slice(0, 200);
+    const res = await fetch(url, { method: 'POST', body: JSON.stringify({ key: cfg('key'), since: +cfg('since') || 0, records: out.map(({ _p, ...r }) => r) }) });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || 'เซิร์ฟเวอร์ไม่ตอบรับ');
+    if (cfg('url') !== url) { again = true; return; }
+    const got = new Set(j.accepted);
+    for (const s of out) { const c = recs.get(s.id); if (c && got.has(s.id) && c.updatedAt === s.updatedAt) { const { _p, ...r } = c; put(r); } }
+    for (const r of j.records) { const c = recs.get(r.id); if (!c || r.updatedAt >= c.updatedAt) put(r); }
+    setCfg('since', String(j.now)); fail = '';
+    if (pend().length) again = true;
+    for (const p of (await phAll()).filter(p => p.up === 0)) {
+      const k = await (await fetch(url, { method: 'POST', body: JSON.stringify({ key: cfg('key'), action: 'putPhoto', id: p.id, data: p.data }) })).json();
+      if (!k.ok) throw new Error('ส่งรูปไม่ได้: ' + (k.error || ''));
+      if (cfg('url') === url) await phPut({ ...p, up: 1 });
+    }
+    await countPh();
+    if (!$('t-list').hidden) drawList(); if (!$('t-con').hidden) drawCon(); if (!$('t-sum').hidden) drawSum();
+  } catch (e) { fail = e.message || 'เชื่อมต่อไม่ได้'; again = false; }
+  finally { busy = false; status(); if (again) { again = false; setTimeout(sync, 300); } }
+}
+$('sync').onclick = () => {
+  $('surl').value = cfg('url'); $('skey').value = cfg('key');
+  $('sinfo').textContent = fail ? 'ข้อผิดพลาดล่าสุด: ' + fail : cfg('url') ? 'เชื่อมอยู่ ค้างส่ง ' + pend().length + ' รายการ' : 'ตอนนี้ข้อมูลอยู่ในเครื่องนี้เครื่องเดียว';
+  $('dset').showModal();
+};
+$('sno').onclick = () => $('dset').close();
+$('syes').onclick = async () => {
+  const u = $('surl').value.trim(), k = $('skey').value.trim();
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u) || !k) { $('sinfo').textContent = 'ใส่ลิงก์ที่ลงท้ายด้วย /exec และรหัสให้ครบ'; return; }
+  if (u !== cfg('url')) { setCfg('since', '0'); for (const r of [...recs.values()]) put({ ...r, _p: 1 }); for (const p of await phAll()) if (p.up === 1) await phPut({ ...p, up: 0 }); }
+  setCfg('url', u); setCfg('key', k); fail = ''; $('sinfo').textContent = 'กำลังเชื่อมต่อ';
+  await sync();
+  if (fail) $('sinfo').textContent = 'เชื่อมไม่ได้: ' + fail; else { $('dset').close(); toast('เชื่อมต่อแล้ว'); }
+};
+
+/* ---------- ทั่วไป ---------- */
+let tt;
+function toast(m, bad) { const t = $('toast'); t.textContent = m; t.className = bad ? 'bad' : ''; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2600); }
+function show(t) {
+  for (const x of ['form', 'list', 'con', 'sum']) $('t-' + x).hidden = x !== t;
+  for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === t);
+  $('bar').hidden = t !== 'form';
+  if (t === 'list') drawList(); if (t === 'con') drawCon(); if (t === 'sum') drawSum(); scrollTo(0, 0);
+}
+document.querySelector('nav').onclick = e => { if (e.target.dataset.tab) show(e.target.dataset.tab); };
+$('menu').hidden = !location.pathname.includes('/ward/');
+addEventListener('storage', e => { if (e.key && e.key.startsWith(PRE + 'r:')) { loadAll(); status(); if (!$('t-list').hidden) drawList(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (F.auto) drawForm(); sync(); loadReg(); } });
+addEventListener('online', sync);
+setInterval(() => { if (!document.hidden && F.auto) drawForm(); }, 15000);
+setInterval(() => { if (!document.hidden) sync(); }, 60000);
+if (DEFAULT_URL && !cfg('url') && cfg('key')) setCfg('url', DEFAULT_URL);
+$('sync').addEventListener('click', () => { if (!$('surl').value) $('surl').value = DEFAULT_URL; });
+$('fdate').value = today(); $('month').value = today().slice(0, 7);
+loadAll(); reset(); booted = true; undraft(); countPh(); phAll().then(a => a.forEach(p => { if (p.up < 0 && Date.now() - p.t > 864e5) ph('readwrite', s => s.delete(p.id)); })); status(); sync(); loadReg();
+</script>
+</body>
+</html>
