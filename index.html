@@ -873,6 +873,18 @@ async function sendLineNotify(message) {
     if (!data.ok && !data.skipped) console.warn('Line notify failed:', data.error);
   } catch(e) { console.warn('Line notify error', e); }
 }
+// ---- ข้อความแจ้งเตือน LINE (รูปแบบตามที่หน่วยงานกำหนด) ----
+function lineDateTime(d, t){ return (d || '-') + (t ? ' ,' + t : ''); }             // "2027-01-01 ,14:30"
+function lineCensus(){ return patients.filter(x=>x.status==='admitted').length; }
+function lineAdmitFrom(p){                                                           // ER / OPD / ward ที่รับย้ายมา
+  if(p.source==='รับย้าย') return p.sourceDept ? p.sourceDept + (p.sourceDeptSpec ? ' ('+p.sourceDeptSpec+')' : '') : 'รับย้าย';
+  return p.source || '-';
+}
+function lineDcTo(p){                                                                // ward ที่ย้ายไป / D/C / Refer / เสียชีวิต
+  if(p.dcType==='ย้าย ward') return p.dcWard || 'ย้าย ward';
+  if(p.dcType==='D/C' || p.dcType==='Refer') return p.dcType + (p.dcDestination ? ' ('+p.dcDestination+')' : '');
+  return p.dcType || '-';
+}
 
 async function _initPatients() {
   const loaded = await loadData();
@@ -1515,22 +1527,15 @@ function doRegister(){
   }
   updateCensus();
   saveData();
-  // แจ้งเตือน Line — รับผู้ป่วยใหม่
-  (function(){
-    const admitCensus = patients.filter(x=>x.status==='admitted').length;
-    const onTube = patients.filter(x=>x.status==='admitted'&&(x.oxy||'').toLowerCase().includes('ventilator')&&!x.offTubeDate).length;
-    const nonTube = admitCensus - onTube;
-    // วันที่จากหน้า 1 (admitDate, admitTime) แสดงเป็น ค.ศ.
-    const admitDateStr = (p.admitDate||'') + (p.admitTime?' '+p.admitTime:'');
-    sendLineNotify(
-      '🏥 RCU1 — รับผู้ป่วยใหม่'+(p.fastPass?'  🚨 FAST PASS':'')+'\n━━━━━━━━━━━━━━━\n'+
-      '👤 ชื่อ: '+(p.name||'-')+'\n'+
-      '🔢 HN: '+(p.hn||'-')+' | AN: '+(p.an||'-')+'\n'+
-      '📋 Dx: '+(p.diagnosis||'-')+'\n'+
-      '🕐 วันที่: '+admitDateStr+'\n'+
-      '👥 ยอด: '+admitCensus+' ราย On Tube: '+onTube+' ราย Non Tube: '+nonTube+' ราย\n━━━━━━━━━━━━━━━'
-    );
-  })();
+  // แจ้งเตือน Line — รับใหม่ผู้ป่วย (วันที่/เวลาจากหน้า 1 เป็น ค.ศ.)
+  sendLineNotify(
+    '🏥 RCU1 — รับใหม่ผู้ป่วย'+(p.fastPass?'  🚨 FAST PASS':'')+'\n━━━━━━━━━━━━━━━\n'+
+    '👤 ชื่อ: '+(p.name||'-')+'\n'+
+    '🔢 HN: '+(p.hn||'-')+' | AN: '+(p.an||'-')+'\n'+
+    '🧳 รับจาก: '+lineAdmitFrom(p)+'\n'+
+    '🕐 วันที่: '+lineDateTime(p.admitDate, p.admitTime)+'\n'+
+    '👥 ยอด: '+lineCensus()+' ราย\n━━━━━━━━━━━━━━━'
+  );
   ['r-name','r-hn','r-an','r-age','r-diag-spec'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   ['r-gender','r-right','r-oxy','r-type','r-diag','r-source','r-recorder'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   ['r-source-dept','r-source-dept-spec','r-oxy-spec'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
@@ -2545,7 +2550,7 @@ function editDischargedPatient(id){
     window._editPatient=JSON.parse(JSON.stringify(p));
     closeModal('modal-detail');
     setTimeout(function(){
-      openDischargeModal(p.hn);
+      openDischargeModal(p.hn, true);
       setTimeout(function(){
         const ep=window._editPatient;
         const f=function(eid){return document.getElementById(eid);};
@@ -2685,7 +2690,8 @@ function updateLOS(){
   document.getElementById('dc-los-display').innerHTML='วันนอน (LOS) &nbsp;&nbsp;<strong style="font-size:18px;font-family:"IBM Plex Mono"">'+formatLOS(los)+'</strong>';
 }
 
-function openDischargeModal(hn){
+function openDischargeModal(hn, fromEdit){
+  if(!fromEdit){ window._editMode=false; window._editPatient=null; }   // กดจำหน่ายปกติ → ล้างโหมดแก้ไขที่อาจค้างอยู่
   const p = window._editMode && window._editPatient
     ? patients.find(x=>x.id===window._editPatient.id)
     : patients.find(x=>x.hn===hn&&x.status==='admitted');
@@ -3277,6 +3283,7 @@ function doDischargeModal(){
   }
 
   const p=patients.find(x=>x.id===dcTargetId);if(!p)return;
+  const wasEditDc=!!(window._editMode&&window._editPatient);   // กด "แก้ไขข้อมูลจำหน่าย" → ไม่ส่ง LINE ซ้ำ
   const dcDate=document.getElementById('mdc-date')?.value||today();
   const dcTime=document.getElementById('mdc-dc-time')?.value||'';
   const ward=(document.getElementById('mdc-ward')?.value||'');
@@ -3295,23 +3302,18 @@ function doDischargeModal(){
     cpr:qiState.cpr==='yes',nr:qiState.nr==='yes',
   });
   window._editingDischargeHn=null;
+  window._editMode=false; window._editPatient=null;            // จบโหมดแก้ไข ไม่ให้ค้างไปถึงการจำหน่ายคนถัดไป
   saveData();
   updateCensus();dcTargetId=null;
-  // แจ้งเตือน Line — จำหน่ายผู้ป่วย
-  (function(){
-    const admitCensus = patients.filter(x=>x.status==='admitted').length;
-    const onTube = patients.filter(x=>x.status==='admitted'&&(x.oxy||'').toLowerCase().includes('ventilator')&&!x.offTubeDate).length;
-    const nonTube = admitCensus - onTube;
-    const admitDateStr = (p.admitDate||'') + (p.admitTime?' '+p.admitTime:'');
-    sendLineNotify(
-      '🏥 RCU1 — จำหน่ายผู้ป่วย\n━━━━━━━━━━━━━━━\n'+
-      '👤 ชื่อ: '+(p.name||'-')+'\n'+
-      '🔢 HN: '+(p.hn||'-')+' | AN: '+(p.an||'-')+'\n'+
-      '📋 Dx: '+(p.finalDiag||p.diagnosis||'-')+'\n'+
-      '🕐 วันที่: '+admitDateStr+'\n'+
-      '👥 ยอด: '+admitCensus+' ราย On Tube: '+onTube+' ราย Non Tube: '+nonTube+' ราย\n━━━━━━━━━━━━━━━'
-    );
-  })();
+  // แจ้งเตือน Line — จำหน่ายผู้ป่วย (วันที่/เวลาจำหน่ายจริง)
+  if(!wasEditDc) sendLineNotify(
+    '🏥 RCU1 — จำหน่ายผู้ป่วย\n━━━━━━━━━━━━━━━\n'+
+    '👤 ชื่อ: '+(p.name||'-')+'\n'+
+    '🔢 HN: '+(p.hn||'-')+' | AN: '+(p.an||'-')+'\n'+
+    '🚀 ย้ายไป: '+lineDcTo(p)+'\n'+
+    '🕐 วันที่: '+lineDateTime(p.dischargeDate, p.dischargeTime)+'\n'+
+    '👥 ยอด: '+lineCensus()+' ราย\n━━━━━━━━━━━━━━━'
+  );
   Object.keys(qiState).forEach(k=>qiState[k]=null);
   Object.keys(dcBundleState).forEach(k=>dcBundleState[k]=null);
   window._dcNewsScore=0;
